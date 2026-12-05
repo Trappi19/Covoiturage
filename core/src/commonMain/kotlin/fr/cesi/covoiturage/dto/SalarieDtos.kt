@@ -1,0 +1,52 @@
+package fr.cesi.covoiturage.dto
+
+import kotlinx.datetime.LocalDateTime
+import kotlinx.serialization.Serializable
+
+/** Profil complet du salarié connecté (GET /me). */
+@Serializable
+data class SalarieDto(
+    val id: Int,
+    val nom: String,
+    val prenom: String,
+    val email: String,
+    val telephone: String?,
+    val poste: PosteDto,
+    val adresse: String,
+    val latitude: Double,
+    val longitude: Double,
+    val dateInscription: LocalDateTime,
+    val vehicule: VehiculeDto?,
+)
+
+/** Informations d'un collègue visibles par les autres (contact, sans adresse exacte). */
+@Serializable
+data class SalarieResumeDto(
+    val id: Int,
+    val nom: String,
+    val prenom: String,
+    val email: String,
+    val telephone: String?,
+    val serviceNom: String,
+    val posteLibelle: String,
+)
+
+@Serializable
+data class UpdateProfilRequest(
+    val nom: String,
+    val prenom: String,
+    val telephone: String? = null,
+    val posteId: Int,
+    val adresse: String,
+    val latitude: Double,
+    val longitude: Double,
+)
+
+/** Collègue aux horaires compatibles (GET /salaries/compatibles), avec ou sans trajet proposé. */
+@Serializable
+data class SalarieCompatibleDto(
+    val salarie: SalarieResumeDto,
+    /** Distance domicile ⇄ domicile, en km. */
+    val distanceKm: Double,
+    val aUnVehicule: Boolean,
+)
