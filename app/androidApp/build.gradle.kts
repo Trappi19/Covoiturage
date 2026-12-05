@@ -20,11 +20,11 @@ dependencies {
 }
 
 android {
-    namespace = "com.example.covoiturage"
+    namespace = "fr.cesi.covoiturage"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.example.covoiturage"
+        applicationId = "fr.cesi.covoiturage"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

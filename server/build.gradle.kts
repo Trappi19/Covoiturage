@@ -3,10 +3,10 @@ plugins {
     alias(libs.plugins.ktor)
 }
 
-group = "com.example.covoiturage"
+group = "fr.cesi.covoiturage"
 version = "1.0.0"
 application {
-    mainClass = "com.example.covoiturage.ApplicationKt"
+    mainClass = "fr.cesi.covoiturage.ApplicationKt"
 }
 
 dependencies {

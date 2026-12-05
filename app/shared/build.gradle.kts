@@ -18,7 +18,7 @@ kotlin {
         }
     }
     android {
-       namespace = "com.example.covoiturage.app.shared"
+       namespace = "fr.cesi.covoiturage.app.shared"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
        compilerOptions {
