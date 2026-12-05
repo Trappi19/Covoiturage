@@ -10,7 +10,7 @@ kotlin {
     iosSimulatorArm64()
     jvm()
     android {
-       namespace = "com.example.covoiturage.core"
+       namespace = "fr.cesi.covoiturage.core"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
        compilerOptions {
