@@ -1,5 +1,6 @@
 package fr.cesi.covoiturage.ui.xp
 
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -85,7 +86,7 @@ fun XpIconeCouleur(icone: ImageVector, couleurs: List<Color>, modifier: Modifier
             modifier = Modifier.matchParentSize()
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithCache {
-                    val degrade = Brush.linearGradient(couleurs, start = Offset.Zero, end = Offset(size.width * 0.6f, size.height))
+                    val degrade = SolidColor(aplat(couleurs))
                     onDrawWithContent {
                         drawContent()
                         drawRect(degrade, blendMode = BlendMode.SrcAtop)
@@ -110,7 +111,7 @@ fun XpBarreMenus(menus: List<XpMenu>, modifier: Modifier = Modifier) {
             Box {
                 Text(
                     menu.titre, fontSize = 15.sp, color = if (ouvert) c.selectionTexte else c.texte,
-                    modifier = Modifier.clip(RoundedCornerShape(2.dp))
+                    modifier = Modifier.clip(RectangleShape)
                         .background(if (ouvert) c.selection else Color.Transparent)
                         .clickable(role = Role.Button) { ouvert = true }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -160,7 +161,7 @@ fun XpBarreOutils(outils: List<XpOutil>, modifier: Modifier = Modifier) {
         outils.forEach { o ->
             val interaction = remember { MutableInteractionSource() }
             val appuye by interaction.collectIsPressedAsState()
-            val forme = RoundedCornerShape(3.dp)
+            val forme = RectangleShape
             Row(
                 Modifier.heightIn(min = 44.dp).clip(forme)
                     .then(if (appuye) Modifier.background(Color(0x22000000)).border(1.dp, c.bordGris, forme) else Modifier)
@@ -171,7 +172,7 @@ fun XpBarreOutils(outils: List<XpOutil>, modifier: Modifier = Modifier) {
             ) {
                 if (o.rond) {
                     Box(
-                        Modifier.size(30.dp).clip(CircleShape).background(Brush.radialGradient(o.couleurs, center = Offset(20f, 14f)))
+                        Modifier.size(30.dp).clip(CircleShape).background(SolidColor(aplat(o.couleurs)))
                             .border(1.dp, Color(0x55000000), CircleShape),
                         contentAlignment = Alignment.Center,
                     ) { Icon(o.icone, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp)) }
@@ -223,7 +224,7 @@ fun XpBarreEtat(cases: List<String>, modifier: Modifier = Modifier) {
 @Composable
 fun XpVolet(modifier: Modifier = Modifier, contenu: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.background(Brush.verticalGradient(Xp.couleurs.voletDegrade)).padding(12.dp),
+        modifier.background(SolidColor(aplat(Xp.couleurs.voletDegrade))).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = contenu,
     )
@@ -241,11 +242,11 @@ fun XpPanneau(
     val c = Xp.couleurs
     var ouvert by rememberSaveable(titre) { mutableStateOf(ouvertParDefaut) }
     val rotation by animateFloatAsState(if (ouvert) 180f else 0f, label = "chevron")
-    val forme = RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp)
+    val forme = RectangleShape
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().clip(forme)
-                .background(Brush.horizontalGradient(if (special) c.panneauEnTeteSpecial else c.panneauEnTete))
+                .background(SolidColor(aplat(if (special) c.panneauEnTeteSpecial else c.panneauEnTete)))
                 .clickable(role = Role.Button, onClickLabel = if (ouvert) "Replier" else "Déplier") { ouvert = !ouvert }
                 .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -313,7 +314,7 @@ fun XpSectionTitre(titre: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(top = 8.dp)) {
         Text(titre, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c.sectionTitre)
         Spacer(Modifier.height(4.dp))
-        Box(Modifier.fillMaxWidth().height(2.dp).background(Brush.horizontalGradient(listOf(c.sectionTrait, Color.Transparent))))
+        Box(Modifier.fillMaxWidth().height(2.dp).background(SolidColor(aplat(listOf(c.sectionTrait, Color.Transparent)))))
     }
 }
 
@@ -331,7 +332,7 @@ fun XpTuile(
     val interaction = remember { MutableInteractionSource() }
     val appuye by interaction.collectIsPressedAsState()
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp))
+        modifier.fillMaxWidth().clip(RectangleShape)
             .background(if (appuye) c.selection.copy(alpha = 0.25f) else Color.Transparent)
             .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick) else Modifier)
             .padding(8.dp)
@@ -361,7 +362,7 @@ fun XpOnglets(
     Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Bottom) {
         titres.forEachIndexed { i, t ->
             val actif = i == selection
-            val forme = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
+            val forme = RectangleShape
             Column(
                 Modifier.padding(end = 1.dp).clip(forme)
                     .background(if (actif) c.contenuFond else if (c.sombre) Color(0xFF333333) else Color(0xFFF4F3EE))

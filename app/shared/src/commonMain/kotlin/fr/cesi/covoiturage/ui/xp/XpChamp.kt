@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
@@ -79,6 +80,7 @@ fun XpChampTexte(
                     Modifier.fillMaxWidth().heightIn(min = 46.dp)
                         .background(if (enabled) c.champFond else c.fond)
                         .border(if (focus || erreur != null) 1.5.dp else 1.dp, bord)
+                        .biseau(enfonce = true, clair = Color(0x22FFFFFF), sombre = Color(0x22000000), epaisseur = 2.dp)
                         .padding(start = 10.dp, end = if (finLigne != null) 0.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

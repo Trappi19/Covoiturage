@@ -1,5 +1,7 @@
 package fr.cesi.covoiturage.ui.xp
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,9 +70,9 @@ fun XpFenetre(
     contenu: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Xp.couleurs
-    val forme = if (plein) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+    val forme = if (plein) RectangleShape else RectangleShape
     val cadre = if (plein) 0.dp else 4.dp
-    Column(modifier.clip(forme).background(Brush.verticalGradient(c.titreDegrade.takeLast(2)))) {
+    Column(modifier.clip(forme).background(SolidColor(aplat(c.titreDegrade.takeLast(2))))) {
         XpBarreTitre(titre, icone, couleursIcone, plein, onReduire, onAgrandir, onAide, onFermer)
         Column(
             Modifier.fillMaxWidth().then(if (plein) Modifier.weight(1f) else Modifier)
@@ -100,7 +102,7 @@ private fun XpBarreTitre(
     val c = Xp.couleurs
     Box(
         Modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(c.titreDegrade))
+            .background(SolidColor(aplat(c.titreDegrade)))
             .then(if (plein) Modifier.statusBarsPadding() else Modifier),
     ) {
         Row(
@@ -116,7 +118,7 @@ private fun XpBarreTitre(
                 titre,
                 style = TextStyle(
                     color = c.titreTexte, fontWeight = FontWeight.Bold, fontSize = if (plein) 16.sp else 15.sp,
-                    shadow = Shadow(Color(0xCC0A1E5A), Offset(1.5f, 1.5f), 1f),
+                    shadow = Shadow(Color(0xCC0A1E5A), Offset(1.5f, 1.5f), 0f),
                 ),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
@@ -134,7 +136,7 @@ fun BoutonTitre(type: XpBoutonTitre, onClick: () -> Unit, modifier: Modifier = M
     val c = Xp.couleurs
     val interaction = remember { MutableInteractionSource() }
     val appuye by interaction.collectIsPressedAsState()
-    val forme = RoundedCornerShape(4.dp)
+    val forme = RectangleShape
     val degrade = if (type == XpBoutonTitre.FERMER) listOf(Color(0xFFF0A28E), Color(0xFFE35B36), Color(0xFFC8401C), Color(0xFFD9573A))
     else c.boutonTitreDegrade
     val description = when (type) {
@@ -146,8 +148,10 @@ fun BoutonTitre(type: XpBoutonTitre, onClick: () -> Unit, modifier: Modifier = M
     }
     Box(
         modifier.size(32.dp).clip(forme)
-            .background(Brush.verticalGradient(if (appuye) degrade.reversed() else degrade))
+            .background(SolidColor(aplat(if (appuye) degrade.reversed() else degrade)))
             .border(1.dp, Color.White, forme)
+            .padding(1.dp)
+            .biseau(enfonce = appuye, clair = Color(0x99FFFFFF), sombre = Color(0x66000033))
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

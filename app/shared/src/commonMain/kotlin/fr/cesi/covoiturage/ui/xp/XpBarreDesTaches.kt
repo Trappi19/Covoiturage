@@ -1,5 +1,7 @@
 package fr.cesi.covoiturage.ui.xp
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -91,7 +93,7 @@ fun XpBarreDesTaches(
     val c = Xp.couleurs
     Box(
         modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(c.tacheDegrade))
+            .background(SolidColor(aplat(c.tacheDegrade)))
             .navigationBarsPadding(),
     ) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x88FFFFFF)))
@@ -110,17 +112,18 @@ private fun BoutonDemarrer(enfonce: Boolean, onClick: () -> Unit) {
     val c = Xp.couleurs
     val interaction = remember { MutableInteractionSource() }
     val appuye by interaction.collectIsPressedAsState()
-    val forme = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
+    val forme = RectangleShape
     val bas = appuye || enfonce
     Row(
-        Modifier.fillMaxHeight().shadow(4.dp, forme).clip(forme)
-            .background(Brush.verticalGradient(if (bas) c.demarrerDegrade.reversed().map { it.copy(red = it.red * 0.85f, green = it.green * 0.85f, blue = it.blue * 0.85f) } else c.demarrerDegrade))
+        Modifier.fillMaxHeight().clip(forme)
+            .background(SolidColor(aplat(if (bas) c.demarrerDegrade.reversed().map { it.copy(red = it.red * 0.85f, green = it.green * 0.85f, blue = it.blue * 0.85f) } else c.demarrerDegrade)))
+            .biseau(enfonce = bas, clair = Color(0x99FFFFFF), sombre = Color(0x99003300))
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = if (enfonce) "Fermer le menu" else "Ouvrir le menu", onClick = onClick)
             .padding(start = 10.dp, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(28.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFFFFFFFF), Color(0xFFDDF2D6)))),
+            Modifier.size(28.dp).clip(CircleShape).background(SolidColor(aplat(listOf(Color(0xFFFFFFFF), Color(0xFFDDF2D6))))),
             contentAlignment = Alignment.Center,
         ) { XpIconeCouleur(Icons.Filled.TimeToLeave, XpCouleursIcone.ROUGE, Modifier.size(20.dp), ombre = false) }
         Spacer(Modifier.width(6.dp))
@@ -128,7 +131,7 @@ private fun BoutonDemarrer(enfonce: Boolean, onClick: () -> Unit) {
             "démarrer",
             style = TextStyle(
                 color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic,
-                shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 1.5f),
+                shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 0f),
             ),
         )
     }
@@ -137,13 +140,13 @@ private fun BoutonDemarrer(enfonce: Boolean, onClick: () -> Unit) {
 @Composable
 private fun BoutonTache(tache: XpTache, actif: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val c = Xp.couleurs
-    val forme = RoundedCornerShape(3.dp)
+    val forme = RectangleShape
     val fond = if (actif) listOf(c.tacheBoutonActif, c.tacheBoutonActif.copy(alpha = 0.85f))
     else listOf(c.tacheBouton.copy(alpha = 1f), c.tacheBouton.copy(red = c.tacheBouton.red * 0.85f, green = c.tacheBouton.green * 0.85f))
     BoxWithConstraints(
         modifier.height(40.dp).clip(forme)
-            .background(Brush.verticalGradient(fond))
-            .border(1.dp, if (actif) Color(0x66000000) else Color(0x55FFFFFF), forme)
+            .background(SolidColor(aplat(fond)))
+            .biseau(enfonce = actif, clair = Color(0x77FFFFFF), sombre = Color(0x88001040))
             .clickable(role = Role.Tab, onClickLabel = tache.titre, onClick = onClick)
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.CenterStart,
@@ -171,7 +174,7 @@ private fun ZoneNotification(connecte: Boolean) {
         }
     }
     Row(
-        Modifier.fillMaxHeight().background(Brush.verticalGradient(c.zoneNotif)).padding(start = 1.dp),
+        Modifier.fillMaxHeight().background(SolidColor(aplat(c.zoneNotif))).padding(start = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0x66000000)))
@@ -227,30 +230,30 @@ fun BoxScope.XpMenuDemarrer(
     ) {
         var tout by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(visible) { if (!visible) tout = false }
-        val forme = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+        val forme = RectangleShape
         Column(
             Modifier.widthIn(max = 400.dp).fillMaxWidth(0.94f)
-                .shadow(14.dp, forme).clip(forme).border(1.dp, c.cadre, forme)
+                .ombreDure().clip(forme).border(1.dp, c.cadre, forme)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         ) {
             // En-tête utilisateur
             Row(
-                Modifier.fillMaxWidth().background(Brush.verticalGradient(c.titreDegrade)).padding(10.dp),
+                Modifier.fillMaxWidth().background(SolidColor(aplat(c.titreDegrade))).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(6.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFFFFC36B), Color(0xFFE8862A))))
-                        .border(2.dp, Color.White, RoundedCornerShape(6.dp)),
+                    Modifier.size(48.dp).clip(RectangleShape)
+                        .background(SolidColor(aplat(listOf(Color(0xFFFFC36B), Color(0xFFE8862A)))))
+                        .border(2.dp, Color.White, RectangleShape),
                     contentAlignment = Alignment.Center,
                 ) { Text(initiales, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                 Text(
                     nomUtilisateur,
-                    style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 1f)),
+                    style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 0f)),
                     modifier = Modifier.padding(start = 12.dp),
                 )
             }
-            Box(Modifier.fillMaxWidth().height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFF8B330), Color.Transparent))))
+            Box(Modifier.fillMaxWidth().height(2.dp).background(SolidColor(aplat(listOf(Color.Transparent, Color(0xFFF8B330), Color.Transparent)))))
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 // Colonne blanche : programmes épinglés ou « Tous les programmes »
                 Column(Modifier.weight(1.15f).fillMaxHeight().background(c.contenuFond).padding(vertical = 6.dp)) {
@@ -271,7 +274,7 @@ fun BoxScope.XpMenuDemarrer(
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, c.bordGris, Color.Transparent))))
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).background(SolidColor(aplat(listOf(Color.Transparent, c.bordGris, Color.Transparent)))))
                     Row(
                         Modifier.fillMaxWidth().clickable(role = Role.Button) { tout = !tout }.padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -288,23 +291,23 @@ fun BoxScope.XpMenuDemarrer(
                 // Colonne bleu clair : raccourcis système
                 Column(
                     Modifier.weight(1f).fillMaxHeight().background(c.menuColonneDroite)
-                        .border(width = 1.dp, color = Color(0x2295BDEE), shape = RoundedCornerShape(0.dp)).padding(vertical = 6.dp),
+                        .border(width = 1.dp, color = Color(0x2295BDEE), shape = RectangleShape).padding(vertical = 6.dp),
                 ) {
                     raccourcis.forEach { EntreeMenu(it, grande = false, onFermer, gras = true) }
                 }
             }
             // Pied : fermer la session
             Row(
-                Modifier.fillMaxWidth().background(Brush.verticalGradient(c.titreDegrade)).padding(6.dp),
+                Modifier.fillMaxWidth().background(SolidColor(aplat(c.titreDegrade))).padding(6.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
                 Row(
-                    Modifier.clip(RoundedCornerShape(4.dp)).clickable(role = Role.Button) { onFermer(); onFermerSession() }.padding(8.dp),
+                    Modifier.clip(RectangleShape).clickable(role = Role.Button) { onFermer(); onFermerSession() }.padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        Modifier.size(30.dp).clip(RoundedCornerShape(5.dp)).background(Brush.verticalGradient(listOf(Color(0xFFFFD27A), Color(0xFFE89A1E))))
-                            .border(1.dp, Color.White, RoundedCornerShape(5.dp)),
+                        Modifier.size(30.dp).clip(RectangleShape).background(SolidColor(aplat(listOf(Color(0xFFFFD27A), Color(0xFFE89A1E)))))
+                            .border(1.dp, Color.White, RectangleShape),
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Filled.Key, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp)) }
                     Text("Fermer la session", color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(start = 8.dp))
@@ -317,7 +320,7 @@ fun BoxScope.XpMenuDemarrer(
 @Composable
 private fun FlecheVerte(icone: ImageVector) {
     Box(
-        Modifier.size(24.dp).clip(CircleShape).background(Brush.radialGradient(XpCouleursIcone.VERT)),
+        Modifier.size(24.dp).clip(CircleShape).background(SolidColor(aplat(XpCouleursIcone.VERT))),
         contentAlignment = Alignment.Center,
     ) { Icon(icone, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp)) }
 }
@@ -359,8 +362,8 @@ fun XpIconeBureau(titre: String, icone: ImageVector, couleurs: List<Color>, onCl
         XpIconeCouleur(icone, couleurs, Modifier.size(48.dp))
         Text(
             titre,
-            style = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, shadow = Shadow(Color.Black, Offset(1.5f, 1.5f), 2f)),
-            modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(2.dp)).background(if (appuye) Color(0xFF316AC5) else Color.Transparent).padding(horizontal = 3.dp),
+            style = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, shadow = Shadow(Color.Black, Offset(1.5f, 1.5f), 0f)),
+            modifier = Modifier.padding(top = 4.dp).clip(RectangleShape).background(if (appuye) Color(0xFF316AC5) else Color.Transparent).padding(horizontal = 3.dp),
             maxLines = 2,
         )
     }

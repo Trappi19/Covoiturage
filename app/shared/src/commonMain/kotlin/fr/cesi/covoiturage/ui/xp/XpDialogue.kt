@@ -1,5 +1,6 @@
 package fr.cesi.covoiturage.ui.xp
 
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,7 +54,7 @@ fun XpBoiteDialogue(
             onFermer = onFermer,
             onAide = onAide,
             plein = false,
-            modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(0.92f).shadow(16.dp, RoundedCornerShape(8.dp)),
+            modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(0.92f).ombreDure(),
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
@@ -81,10 +82,10 @@ fun XpBulle(
 ) {
     val c = Xp.couleurs
     val bord = if (c.sombre) Color(0xFF8C8660) else Color.Black
-    val forme = RoundedCornerShape(8.dp)
+    val forme = RectangleShape
     Column(modifier.widthIn(max = 420.dp), horizontalAlignment = Alignment.End) {
         Row(
-            Modifier.shadow(6.dp, forme).clip(forme).background(c.bulleFond).border(1.dp, bord, forme).padding(12.dp),
+            Modifier.ombreDure().clip(forme).background(c.bulleFond).border(1.dp, bord, forme).padding(12.dp),
             verticalAlignment = Alignment.Top,
         ) {
             XpIcone(type, taille = 22.dp)
@@ -94,7 +95,7 @@ fun XpBulle(
             }
             onFermer?.let {
                 Box(
-                    Modifier.size(22.dp).clip(RoundedCornerShape(3.dp)).border(1.dp, c.bordGris, RoundedCornerShape(3.dp))
+                    Modifier.size(22.dp).clip(RectangleShape).border(1.dp, c.bordGris, RectangleShape)
                         .clickable(role = Role.Button, onClickLabel = "Fermer", onClick = it),
                     contentAlignment = Alignment.Center,
                 ) { Text("✕", fontSize = 12.sp, color = c.bulleTexte) }

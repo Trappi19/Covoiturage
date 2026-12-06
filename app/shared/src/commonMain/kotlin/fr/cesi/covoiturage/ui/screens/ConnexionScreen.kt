@@ -1,5 +1,7 @@
 package fr.cesi.covoiturage.ui.screens
 
+import androidx.compose.ui.graphics.SolidColor
+import fr.cesi.covoiturage.ui.xp.aplat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,7 +116,7 @@ private fun Banniere() {
     val c = Xp.couleurs
     Box(
         Modifier.fillMaxWidth()
-            .background(Brush.horizontalGradient(if (c.sombre) listOf(Color(0xFF1A1A1A), Color(0xFF3A3A3A)) else listOf(Color(0xFF5A7EDC), Color(0xFF8FB0F0))))
+            .background(SolidColor(aplat(if (c.sombre) listOf(Color(0xFF1A1A1A), Color(0xFF3A3A3A)) else listOf(Color(0xFF5A7EDC), Color(0xFF8FB0F0)))))
             .padding(horizontal = 20.dp, vertical = 18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,7 +126,7 @@ private fun Banniere() {
                     "Covoiturage",
                     style = TextStyle(
                         color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic,
-                        shadow = Shadow(Color(0x88000000), Offset(2f, 2f), 2f),
+                        shadow = Shadow(Color(0x88000000), Offset(2f, 2f), 0f),
                     ),
                 )
                 Text("Édition Entreprise", color = Color(0xFFFFC36B), fontSize = 14.sp, fontWeight = FontWeight.Bold)

@@ -1,5 +1,7 @@
 package fr.cesi.covoiturage.ui.xp
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -84,13 +86,13 @@ fun XpBouton(
     val focus by interaction.collectIsFocusedAsState()
     val actif = enabled && !chargement
     val vert = style == XpStyleBouton.VERT
-    val forme = if (vert) RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 18.dp, bottomEnd = 18.dp) else RoundedCornerShape(4.dp)
+    val forme = if (vert) RectangleShape else RectangleShape
 
     val fond = when {
-        !actif && !vert -> Brush.verticalGradient(listOf(if (c.sombre) Color(0xFF353535) else Color(0xFFF5F4EA), if (c.sombre) Color(0xFF353535) else Color(0xFFF5F4EA)))
-        vert -> Brush.verticalGradient(if (appuye) c.demarrerDegrade.reversed() else c.demarrerDegrade)
-        appuye -> Brush.verticalGradient(c.boutonDegradeAppui)
-        else -> Brush.verticalGradient(c.boutonDegrade)
+        !actif && !vert -> SolidColor(aplat(listOf(if (c.sombre) Color(0xFF353535) else Color(0xFFF5F4EA), if (c.sombre) Color(0xFF353535) else Color(0xFFF5F4EA))))
+        vert -> SolidColor(aplat(if (appuye) c.demarrerDegrade.reversed() else c.demarrerDegrade))
+        appuye -> SolidColor(aplat(c.boutonDegradeAppui))
+        else -> SolidColor(aplat(c.boutonDegrade))
     }
     val bord = when {
         vert -> Color(0xFF1E6B1B)
@@ -109,6 +111,8 @@ fun XpBouton(
             .clip(forme)
             .background(fond)
             .border(1.dp, bord, forme)
+            .padding(1.dp)
+            .biseau(enfonce = appuye && actif)
             .then(
                 when {
                     !actif || vert -> Modifier
@@ -180,7 +184,7 @@ fun XpCaseACocher(
     ) {
         Box(
             Modifier.padding(top = 2.dp).size(20.dp)
-                .background(Brush.linearGradient(listOf(if (c.sombre) Color(0xFF2A2A2A) else Color(0xFFDCDCD7), c.champFond)))
+                .background(SolidColor(aplat(listOf(if (c.sombre) Color(0xFF2A2A2A) else Color(0xFFDCDCD7), c.champFond))))
                 .border(1.dp, if (c.sombre) Color(0xFF8A8A8A) else Color(0xFF1C5180)),
         ) {
             if (coche) Canvas(Modifier.fillMaxWidth().fillMaxHeight().padding(3.dp)) {
@@ -205,13 +209,13 @@ fun XpRadio(selectionne: Boolean, modifier: Modifier = Modifier) {
     val c = Xp.couleurs
     Box(
         modifier.size(20.dp).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(if (c.sombre) Color(0xFF2A2A2A) else Color(0xFFDCDCD7), c.champFond)))
+            .background(SolidColor(aplat(listOf(if (c.sombre) Color(0xFF2A2A2A) else Color(0xFFDCDCD7), c.champFond))))
             .border(1.dp, if (c.sombre) Color(0xFF8A8A8A) else Color(0xFF1C5180), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (selectionne) Box(
             Modifier.size(10.dp).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Color(0xFFA6EF9E), Color(0xFF2FB62F), Color(0xFF1C7A1C)))),
+                .background(SolidColor(aplat(listOf(Color(0xFFA6EF9E), Color(0xFF2FB62F), Color(0xFF1C7A1C))))),
         )
     }
 }
@@ -228,7 +232,7 @@ fun XpOptionRadio(
     val c = Xp.couleurs
     Row(
         modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(3.dp))
+            .clip(RectangleShape)
             .background(if (selectionne) c.selection.copy(alpha = if (c.sombre) 0.45f else 0.15f) else Color.Transparent)
             .selectable(selectionne, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 10.dp),
@@ -249,7 +253,7 @@ fun XpOptionRadio(
 @Composable
 fun XpProgression(fraction: Float?, modifier: Modifier = Modifier, hauteur: Dp = 20.dp) {
     val c = Xp.couleurs
-    val forme = RoundedCornerShape(4.dp)
+    val forme = RectangleShape
     val decalage by rememberInfiniteTransition(label = "progression").animateFloat(
         -0.3f, 1.1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "defilement",
     )
@@ -263,7 +267,7 @@ fun XpProgression(fraction: Float?, modifier: Modifier = Modifier, hauteur: Dp =
             val debut = if (fraction == null) size.width * decalage else 0f
             val fin = if (fraction == null) debut + size.width * 0.25f else size.width * fraction.coerceIn(0f, 1f)
             var x = 0f
-            val degrade = Brush.verticalGradient(c.progression, startY = 0f, endY = size.height)
+            val degrade = SolidColor(aplat(c.progression))
             while (x + bloc <= size.width) {
                 if (x >= debut - bloc && x + bloc <= fin + bloc && x < fin) drawRect(degrade, Offset(x, 0f), androidx.compose.ui.geometry.Size(bloc, size.height))
                 x += bloc + espace
@@ -285,7 +289,7 @@ fun XpGroupe(
     Box(modifier.fillMaxWidth()) {
         Column(
             Modifier.padding(top = 12.dp).fillMaxWidth()
-                .border(1.dp, c.groupeBord, RoundedCornerShape(5.dp))
+                .border(1.dp, c.groupeBord, RectangleShape)
                 .padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             content = contenu,
@@ -306,7 +310,7 @@ fun XpGroupe(
 fun XpLien(texte: String, onClick: () -> Unit, modifier: Modifier = Modifier, icone: ImageVector? = null) {
     val c = Xp.couleurs
     Row(
-        modifier.clip(RoundedCornerShape(3.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
+        modifier.clip(RectangleShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icone?.let { Icon(it, contentDescription = null, tint = c.lien, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
@@ -323,7 +327,7 @@ fun XpIcone(type: XpTypeIcone, modifier: Modifier = Modifier, taille: Dp = 36.dp
         Box(modifier.size(taille), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(taille)) {
                 val p = Path().apply { moveTo(size.width / 2, size.height * 0.05f); lineTo(size.width * 0.97f, size.height * 0.92f); lineTo(size.width * 0.03f, size.height * 0.92f); close() }
-                drawPath(p, Brush.verticalGradient(listOf(Color(0xFFFFF07A), Color(0xFFF7C600))))
+                drawPath(p, SolidColor(aplat(listOf(Color(0xFFFFF07A), Color(0xFFF7C600)))))
                 drawPath(p, Color(0xFF8A6A00), style = Stroke(2f, join = StrokeJoin.Round))
             }
             Text("!", fontWeight = FontWeight.Black, fontSize = (taille.value * 0.5f).sp, color = Color.Black, modifier = Modifier.offset(y = 3.dp))
@@ -337,7 +341,7 @@ fun XpIcone(type: XpTypeIcone, modifier: Modifier = Modifier, taille: Dp = 36.dp
     }
     Box(
         modifier.size(taille).clip(CircleShape)
-            .background(Brush.radialGradient(couleurs, center = Offset(taille.value * 0.9f, taille.value * 0.8f)))
+            .background(SolidColor(aplat(couleurs)))
             .border(1.dp, Color(0x66000000), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
@@ -357,11 +361,13 @@ fun XpIcone(type: XpTypeIcone, modifier: Modifier = Modifier, taille: Dp = 36.dp
 @Composable
 fun XpBoutonCarre(texte: String, onClick: () -> Unit, enabled: Boolean, description: String, modifier: Modifier = Modifier) {
     val c = Xp.couleurs
-    val forme = RoundedCornerShape(4.dp)
+    val forme = RectangleShape
     Box(
         modifier.size(40.dp).clip(forme)
-            .background(Brush.verticalGradient(if (enabled) c.boutonDegrade else listOf(c.fond, c.fond)))
+            .background(SolidColor(aplat(if (enabled) c.boutonDegrade else listOf(c.fond, c.fond))))
             .border(1.dp, if (enabled) c.boutonBord else c.groupeBord, forme)
+            .padding(1.dp)
+            .biseau()
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

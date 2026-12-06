@@ -1,5 +1,8 @@
 package fr.cesi.covoiturage.ui.screens
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.RectangleShape
+import fr.cesi.covoiturage.ui.xp.aplat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -74,9 +77,9 @@ fun ProfilScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(72.dp).clip(RoundedCornerShape(8.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFFFFC36B), Color(0xFFE8862A))))
-                    .border(3.dp, Color.White, RoundedCornerShape(8.dp)),
+                Modifier.size(72.dp).clip(RectangleShape)
+                    .background(SolidColor(aplat(listOf(Color(0xFFFFC36B), Color(0xFFE8862A)))))
+                    .border(3.dp, Color.White, RectangleShape),
                 contentAlignment = Alignment.Center,
             ) { Text(initiales(p.prenom, p.nom), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White) }
             Column(Modifier.padding(start = 16.dp)) {
