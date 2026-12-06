@@ -3,7 +3,6 @@ package fr.cesi.covoiturage.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Edit
@@ -24,7 +22,6 @@ import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -48,7 +45,6 @@ import fr.cesi.covoiturage.ui.xp.XpBarreAdresse
 import fr.cesi.covoiturage.ui.xp.XpBarreDesTaches
 import fr.cesi.covoiturage.ui.xp.XpBarreEtat
 import fr.cesi.covoiturage.ui.xp.XpBarreMenus
-import fr.cesi.covoiturage.ui.xp.XpBarreOutils
 import fr.cesi.covoiturage.ui.xp.XpBoiteDialogue
 import fr.cesi.covoiturage.ui.xp.XpBouton
 import fr.cesi.covoiturage.ui.xp.XpBureau
@@ -60,7 +56,6 @@ import fr.cesi.covoiturage.ui.xp.XpHoteBulles
 import fr.cesi.covoiturage.ui.xp.XpIconeBureau
 import fr.cesi.covoiturage.ui.xp.XpMenu
 import fr.cesi.covoiturage.ui.xp.XpMenuDemarrer
-import fr.cesi.covoiturage.ui.xp.XpOutil
 import fr.cesi.covoiturage.ui.xp.XpStyleBouton
 import fr.cesi.covoiturage.ui.xp.XpTache
 import fr.cesi.covoiturage.ui.xp.XpTypeIcone
@@ -88,7 +83,6 @@ fun PrincipalScreen(
 ) {
     var onglet by rememberSaveable { mutableIntStateOf(0) }
     var reduite by rememberSaveable { mutableStateOf(false) }
-    var agrandie by rememberSaveable { mutableStateOf(true) }
     var menuOuvert by rememberSaveable { mutableStateOf(false) }
     var dialogueServeur by rememberSaveable { mutableStateOf(false) }
     var confirmerDeconnexion by rememberSaveable { mutableStateOf(false) }
@@ -114,16 +108,13 @@ fun PrincipalScreen(
                 }
 
                 FenetreAnimee(visible = !reduite) {
-                    val marge by animateDpAsState(if (agrandie) 0.dp else 12.dp, tween(220), label = "marge")
                     XpFenetre(
                         titre = "${courant.titre} — Covoiturage",
                         icone = courant.icone,
                         couleursIcone = courant.couleurs,
-                        plein = agrandie,
                         onReduire = { reduite = true },
-                        onAgrandir = { agrandie = !agrandie },
                         onFermer = { confirmerDeconnexion = true },
-                        modifier = Modifier.fillMaxSize().then(if (agrandie) Modifier else Modifier.statusBarsPadding()).padding(marge),
+                        modifier = Modifier.fillMaxSize(),
                         enTete = {
                             XpBarreMenus(
                                 listOf(
@@ -134,7 +125,6 @@ fun PrincipalScreen(
                                     XpMenu("Affichage", listOf(
                                         XpEntree("Accueil", { ouvrir(Onglet.ACCUEIL) }),
                                         XpEntree("Mon profil", { ouvrir(Onglet.PROFIL) }),
-                                        XpEntree(if (agrandie) "Restaurer la fenêtre" else "Agrandir la fenêtre", { agrandie = !agrandie }),
                                     )),
                                     XpMenu("Outils", listOf(
                                         XpEntree("Modifier mon profil…", versModifierProfil),
@@ -142,14 +132,6 @@ fun PrincipalScreen(
                                         XpEntree("Adresse du serveur…", { dialogueServeur = true }),
                                     )),
                                     XpMenu("?", listOf(XpEntree("À propos de Covoiturage", { aPropos = true }))),
-                                ),
-                            )
-                            XpBarreOutils(
-                                listOf(
-                                    XpOutil("Précédente", Icons.AutoMirrored.Filled.ArrowBack, XpCouleursIcone.VERT, { ouvrir(Onglet.ACCUEIL) }, actif = courant != Onglet.ACCUEIL, rond = true),
-                                    XpOutil("Actualiser", Icons.Filled.Refresh, XpCouleursIcone.VERT, { accueilVm.rafraichir() }),
-                                    XpOutil("Véhicule", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, versVehicule),
-                                    XpOutil("Serveur", Icons.Filled.Dns, XpCouleursIcone.GRIS, { dialogueServeur = true }),
                                 ),
                             )
                             XpBarreAdresse("Covoiturage\\${courant.titre}", courant.icone, courant.couleurs)
