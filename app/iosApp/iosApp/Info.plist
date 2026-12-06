@@ -4,5 +4,17 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Votre position sert à renseigner l'adresse de votre domicile pour trouver des collègues proches.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- L'API tourne en HTTP sur un PC du réseau local (IP variable) -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>L'application se connecte au serveur de covoiturage sur votre réseau local.</string>
 </dict>
 </plist>
