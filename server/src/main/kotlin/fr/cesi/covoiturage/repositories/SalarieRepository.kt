@@ -8,6 +8,7 @@ import fr.cesi.covoiturage.database.TrajetTable
 import fr.cesi.covoiturage.database.VehiculeTable
 import fr.cesi.covoiturage.database.maintenant
 import fr.cesi.covoiturage.dto.SalarieDto
+import fr.cesi.covoiturage.model.Role
 import fr.cesi.covoiturage.model.StatutReservation
 import fr.cesi.covoiturage.model.StatutTrajet
 import kotlinx.datetime.LocalDateTime
@@ -55,6 +56,7 @@ class SalarieRepository {
         it[prenom] = s.prenom
         it[email] = s.email
         it[motDePasseHash] = s.motDePasseHash
+        it[role] = Role.SALARIE.name
         it[telephone] = s.telephone
         it[posteId] = s.posteId
         it[adresse] = s.adresse
@@ -74,6 +76,9 @@ class SalarieRepository {
             it[SalarieTable.longitude] = longitude.toCoordonnee()
         }
     }
+
+    fun role(id: Int): Role? =
+        SalarieTable.select(SalarieTable.role).where { SalarieTable.id eq id }.singleOrNull()?.let { Role.valueOf(it[SalarieTable.role]) }
 
     fun posteId(id: Int): Int? =
         SalarieTable.select(SalarieTable.posteId).where { SalarieTable.id eq id }.singleOrNull()?.get(SalarieTable.posteId)
@@ -100,6 +105,7 @@ class SalarieRepository {
                     longitude = row[SalarieTable.longitude].toDouble(),
                     dateInscription = row[SalarieTable.dateInscription],
                     vehicule = row.getOrNull(VehiculeTable.id)?.let { row.toVehiculeDto() },
+                    role = Role.valueOf(row[SalarieTable.role]),
                 )
             }
 
@@ -107,20 +113,27 @@ class SalarieRepository {
      * Vrai si le salarié a des engagements à venir dont l'heure dépend de son poste :
      * trajets planifiés en tant que conducteur, ou réservations en attente / acceptées en tant que passager.
      */
-    fun aDesEngagementsAVenir(id: Int): Boolean {
+    fun aDesEngagementsAVenir(id: Int): Boolean = aDesEngagementsAVenir(SalarieTable.id eq id)
+
+    /** Idem pour tous les salariés d'un poste (modification des horaires d'un poste). */
+    fun posteADesEngagementsAVenir(posteId: Int): Boolean = aDesEngagementsAVenir(SalarieTable.posteId eq posteId)
+
+    private fun aDesEngagementsAVenir(filtreSalarie: Op<Boolean>): Boolean {
         val now = maintenant()
         val aVenir: Op<Boolean> = (TrajetTable.dateTrajet greater now.date) or
             ((TrajetTable.dateTrajet eq now.date) and (TrajetTable.heure greater now.time))
 
-        val commeConducteur = TrajetTable.select(TrajetTable.id)
-            .where { (TrajetTable.conducteurId eq id) and (TrajetTable.statut eq StatutTrajet.PLANIFIE.name) and aVenir }
+        val commeConducteur = TrajetTable.join(SalarieTable, JoinType.INNER, TrajetTable.conducteurId, SalarieTable.id)
+            .select(TrajetTable.id)
+            .where { filtreSalarie and (TrajetTable.statut eq StatutTrajet.PLANIFIE.name) and aVenir }
             .limit(1).any()
         if (commeConducteur) return true
 
         return ReservationTable.join(TrajetTable, JoinType.INNER, ReservationTable.trajetId, TrajetTable.id)
+            .join(SalarieTable, JoinType.INNER, ReservationTable.passagerId, SalarieTable.id)
             .select(ReservationTable.id)
             .where {
-                (ReservationTable.passagerId eq id) and
+                filtreSalarie and
                     (ReservationTable.statut inList listOf(StatutReservation.EN_ATTENTE.name, StatutReservation.ACCEPTEE.name)) and
                     (TrajetTable.statut eq StatutTrajet.PLANIFIE.name) and aVenir
             }

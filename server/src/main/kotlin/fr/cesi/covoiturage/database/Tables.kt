@@ -41,6 +41,7 @@ object SalarieTable : Table("salarie") {
     val prenom = varchar("prenom", 80)
     val email = varchar("email", 150)
     val motDePasseHash = varchar("mot_de_passe_hash", 100)
+    val role = varchar("role", 10)
     val telephone = varchar("telephone", 20).nullable()
     val posteId = integer("poste_id").references(PosteTable.id)
     val adresse = varchar("adresse", 255)
