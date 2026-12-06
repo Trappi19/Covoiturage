@@ -1,6 +1,8 @@
 package fr.cesi.covoiturage.ui.xp
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarData
@@ -22,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,12 +44,14 @@ fun XpBoiteDialogue(
     boutons: @Composable RowScope.() -> Unit,
     icone: XpTypeIcone? = null,
     message: String? = null,
+    onAide: (() -> Unit)? = null,
     contenu: @Composable ColumnScope.() -> Unit = {},
 ) {
     Dialog(onDismissRequest = onFermer, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         XpFenetre(
             titre = titre,
             onFermer = onFermer,
+            onAide = onAide,
             plein = false,
             modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(0.92f).shadow(16.dp, RoundedCornerShape(8.dp)),
         ) {
@@ -61,25 +69,42 @@ fun XpBoiteDialogue(
     }
 }
 
-/** Bulle jaune d'information (remplace le « snackbar »). */
+/** Bulle jaune d'information avec pointe vers la zone de notification (remplace le « snackbar »). */
 @Composable
-fun XpBulle(message: String, modifier: Modifier = Modifier, titre: String = "Covoiturage", type: XpTypeIcone = XpTypeIcone.INFO) {
+fun XpBulle(
+    message: String,
+    modifier: Modifier = Modifier,
+    titre: String = "Covoiturage",
+    type: XpTypeIcone = XpTypeIcone.INFO,
+    onFermer: (() -> Unit)? = null,
+    pointe: Boolean = false,
+) {
     val c = Xp.couleurs
+    val bord = if (c.sombre) Color(0xFF8C8660) else Color.Black
     val forme = RoundedCornerShape(8.dp)
-    Row(
-        modifier
-            .widthIn(max = 420.dp)
-            .shadow(6.dp, forme)
-            .clip(forme)
-            .background(c.bulleFond)
-            .border(1.dp, if (c.sombre) Color(0xFF8C8660) else Color.Black, forme)
-            .padding(12.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        XpIcone(type, taille = 22.dp)
-        Column(Modifier.padding(start = 10.dp)) {
-            Text(titre, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = c.bulleTexte)
-            Text(message, fontSize = 14.sp, color = c.bulleTexte)
+    Column(modifier.widthIn(max = 420.dp), horizontalAlignment = Alignment.End) {
+        Row(
+            Modifier.shadow(6.dp, forme).clip(forme).background(c.bulleFond).border(1.dp, bord, forme).padding(12.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            XpIcone(type, taille = 22.dp)
+            Column(Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 6.dp)) {
+                Text(titre, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = c.bulleTexte)
+                Text(message, fontSize = 14.sp, color = c.bulleTexte)
+            }
+            onFermer?.let {
+                Box(
+                    Modifier.size(22.dp).clip(RoundedCornerShape(3.dp)).border(1.dp, c.bordGris, RoundedCornerShape(3.dp))
+                        .clickable(role = Role.Button, onClickLabel = "Fermer", onClick = it),
+                    contentAlignment = Alignment.Center,
+                ) { Text("✕", fontSize = 12.sp, color = c.bulleTexte) }
+            }
+        }
+        if (pointe) Canvas(Modifier.padding(end = 28.dp).size(width = 22.dp, height = 14.dp)) {
+            val p = Path().apply { moveTo(0f, -1f); lineTo(size.width, -1f); lineTo(size.width * 0.85f, size.height); close() }
+            drawPath(p, c.bulleFond)
+            drawLine(bord, Offset(0f, 0f), Offset(size.width * 0.85f, size.height), 1.dp.toPx())
+            drawLine(bord, Offset(size.width, 0f), Offset(size.width * 0.85f, size.height), 1.dp.toPx())
         }
     }
 }
@@ -88,8 +113,8 @@ fun XpBulle(message: String, modifier: Modifier = Modifier, titre: String = "Cov
 @Composable
 fun XpHoteBulles(etat: SnackbarHostState, modifier: Modifier = Modifier) {
     SnackbarHost(etat, modifier) { data: SnackbarData ->
-        Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.BottomEnd) {
-            XpBulle(data.visuals.message)
+        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.BottomEnd) {
+            XpBulle(data.visuals.message, onFermer = { data.dismiss() }, pointe = true)
         }
     }
 }

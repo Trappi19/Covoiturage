@@ -1,16 +1,32 @@
 package fr.cesi.covoiturage.ui.xp
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -21,8 +37,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.TimeToLeave
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,32 +60,33 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-data class XpTache(val titre: String, val icone: ImageVector)
+data class XpTache(val titre: String, val icone: ImageVector, val couleurs: List<Color> = XpCouleursIcone.BLANC)
 
-/** Barre des tâches : bouton « démarrer » vert, une tâche par onglet, horloge à droite. */
+/** Barre des tâches : bouton « démarrer », une tâche par fenêtre, zone de notification avec horloge. */
 @Composable
 fun XpBarreDesTaches(
     taches: List<XpTache>,
-    selection: Int,
-    onSelection: (Int) -> Unit,
+    tacheActive: Int?,
+    onTache: (Int) -> Unit,
+    menuOuvert: Boolean,
     onDemarrer: () -> Unit,
     modifier: Modifier = Modifier,
+    connecte: Boolean = true,
 ) {
     val c = Xp.couleurs
     Box(
@@ -72,37 +94,41 @@ fun XpBarreDesTaches(
             .background(Brush.verticalGradient(c.tacheDegrade))
             .navigationBarsPadding(),
     ) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x88FFFFFF)))
         Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-            BoutonDemarrer(onDemarrer)
-            Row(
-                Modifier.weight(1f).padding(horizontal = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                taches.forEachIndexed { i, t -> BoutonTache(t, i == selection, { onSelection(i) }, Modifier.weight(1f)) }
+            BoutonDemarrer(menuOuvert, onDemarrer)
+            Row(Modifier.weight(1f).padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                taches.forEachIndexed { i, t -> BoutonTache(t, i == tacheActive, { onTache(i) }, Modifier.weight(1f)) }
             }
-            Horloge()
+            ZoneNotification(connecte)
         }
     }
 }
 
 @Composable
-private fun BoutonDemarrer(onClick: () -> Unit) {
+private fun BoutonDemarrer(enfonce: Boolean, onClick: () -> Unit) {
     val c = Xp.couleurs
-    val forme = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val appuye by interaction.collectIsPressedAsState()
+    val forme = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
+    val bas = appuye || enfonce
     Row(
-        Modifier.fillMaxHeight().clip(forme)
-            .background(Brush.verticalGradient(c.demarrerDegrade))
-            .clickable(role = Role.Button, onClickLabel = "Ouvrir le menu", onClick = onClick)
-            .padding(start = 10.dp, end = 16.dp),
+        Modifier.fillMaxHeight().shadow(4.dp, forme).clip(forme)
+            .background(Brush.verticalGradient(if (bas) c.demarrerDegrade.reversed().map { it.copy(red = it.red * 0.85f, green = it.green * 0.85f, blue = it.blue * 0.85f) } else c.demarrerDegrade))
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = if (enfonce) "Fermer le menu" else "Ouvrir le menu", onClick = onClick)
+            .padding(start = 10.dp, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.TimeToLeave, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Box(
+            Modifier.size(28.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFFFFFFFF), Color(0xFFDDF2D6)))),
+            contentAlignment = Alignment.Center,
+        ) { XpIconeCouleur(Icons.Filled.TimeToLeave, XpCouleursIcone.ROUGE, Modifier.size(20.dp), ombre = false) }
         Spacer(Modifier.width(6.dp))
         Text(
             "démarrer",
             style = TextStyle(
-                color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic,
-                shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 1f),
+                color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic,
+                shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 1.5f),
             ),
         )
     }
@@ -112,18 +138,20 @@ private fun BoutonDemarrer(onClick: () -> Unit) {
 private fun BoutonTache(tache: XpTache, actif: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val c = Xp.couleurs
     val forme = RoundedCornerShape(3.dp)
+    val fond = if (actif) listOf(c.tacheBoutonActif, c.tacheBoutonActif.copy(alpha = 0.85f))
+    else listOf(c.tacheBouton.copy(alpha = 1f), c.tacheBouton.copy(red = c.tacheBouton.red * 0.85f, green = c.tacheBouton.green * 0.85f))
     BoxWithConstraints(
         modifier.height(40.dp).clip(forme)
-            .background(if (actif) c.tacheBoutonActif else c.tacheBouton)
-            .border(1.dp, if (actif) Color(0x55000000) else Color(0x40FFFFFF), forme)
+            .background(Brush.verticalGradient(fond))
+            .border(1.dp, if (actif) Color(0x66000000) else Color(0x55FFFFFF), forme)
             .clickable(role = Role.Tab, onClickLabel = tache.titre, onClick = onClick)
             .padding(horizontal = 8.dp),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.CenterStart,
     ) {
         // Grande police ou écran étroit : l'icône seule plutôt qu'un texte tronqué
         val avecTexte = maxWidth >= 96.dp
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(tache.icone, contentDescription = if (avecTexte) null else tache.titre, tint = Color.White, modifier = Modifier.size(24.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth(), horizontalArrangement = if (avecTexte) Arrangement.Start else Arrangement.Center) {
+            XpIconeCouleur(tache.icone, tache.couleurs, Modifier.size(22.dp), ombre = false)
             if (avecTexte) Text(
                 tache.titre, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 fontWeight = if (actif) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.padding(start = 6.dp),
@@ -133,7 +161,7 @@ private fun BoutonTache(tache: XpTache, actif: Boolean, onClick: () -> Unit, mod
 }
 
 @Composable
-private fun Horloge() {
+private fun ZoneNotification(connecte: Boolean) {
     val c = Xp.couleurs
     var heure by remember { mutableStateOf(heureActuelle()) }
     LaunchedEffect(Unit) {
@@ -142,13 +170,17 @@ private fun Horloge() {
             delay(10_000)
         }
     }
-    Box(
-        Modifier.fillMaxHeight().background(Brush.verticalGradient(c.zoneNotif))
-            .border(width = 1.dp, color = Color(0x66000000), shape = RoundedCornerShape(0.dp))
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
+    Row(
+        Modifier.fillMaxHeight().background(Brush.verticalGradient(c.zoneNotif)).padding(start = 1.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(heure, color = Color.White, fontSize = 15.sp)
+        Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0x66000000)))
+        Icon(
+            if (connecte) Icons.Filled.Wifi else Icons.Filled.WifiOff,
+            contentDescription = if (connecte) "Connecté au serveur" else "Serveur injoignable",
+            tint = Color.White, modifier = Modifier.padding(start = 10.dp).size(18.dp),
+        )
+        Text(heure, color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 10.dp))
     }
 }
 
@@ -157,75 +189,125 @@ private fun heureActuelle(): String {
     return "${t.hour.toString().padStart(2, '0')}:${t.minute.toString().padStart(2, '0')}"
 }
 
+// ---------------------------------------------------------------- Menu « démarrer »
+
 /** Entrée du menu « démarrer ». */
-data class XpEntreeMenu(val titre: String, val icone: ImageVector, val detail: String? = null, val action: () -> Unit)
+data class XpEntreeMenu(
+    val titre: String,
+    val icone: ImageVector,
+    val couleurs: List<Color> = XpCouleursIcone.BLEU,
+    val detail: String? = null,
+    val action: () -> Unit,
+)
 
 /**
- * Menu « démarrer » : en-tête bleu avec l'utilisateur, colonne blanche (raccourcis),
- * colonne bleu clair (réglages), pied avec « Se déconnecter ».
+ * Menu « démarrer » animé (glisse depuis la barre des tâches), à placer dans un Box plein écran
+ * au-dessus du contenu et sous la barre des tâches : un toucher en dehors le ferme.
  */
 @Composable
-fun XpMenuDemarrer(
+fun BoxScope.XpMenuDemarrer(
+    visible: Boolean,
     nomUtilisateur: String,
     initiales: String,
+    epingles: List<XpEntreeMenu>,
     raccourcis: List<XpEntreeMenu>,
-    reglages: List<XpEntreeMenu>,
-    onDeconnexion: () -> Unit,
+    tousLesProgrammes: List<XpEntreeMenu>,
+    onFermerSession: () -> Unit,
     onFermer: () -> Unit,
 ) {
     val c = Xp.couleurs
-    Popup(
-        alignment = Alignment.BottomStart,
-        offset = IntOffset(0, 0),
-        onDismissRequest = onFermer,
-        properties = PopupProperties(focusable = true),
+    // Zone transparente qui ferme le menu au toucher
+    if (visible) Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onFermer))
+
+    AnimatedVisibility(
+        visible = visible,
+        modifier = Modifier.align(Alignment.BottomStart),
+        enter = slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it / 3 } + fadeIn(tween(180)),
+        exit = slideOutVertically(tween(160)) { it / 4 } + fadeOut(tween(140)),
     ) {
+        var tout by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(visible) { if (!visible) tout = false }
         val forme = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
         Column(
-            Modifier.navigationBarsPadding().padding(bottom = 52.dp).widthIn(max = 380.dp).fillMaxWidth(0.92f)
-                .shadow(12.dp, forme).clip(forme).border(1.dp, c.cadre, forme),
+            Modifier.widthIn(max = 400.dp).fillMaxWidth(0.94f)
+                .shadow(14.dp, forme).clip(forme).border(1.dp, c.cadre, forme)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         ) {
             // En-tête utilisateur
             Row(
-                Modifier.fillMaxWidth().background(Brush.verticalGradient(c.titreDegrade)).padding(12.dp),
+                Modifier.fillMaxWidth().background(Brush.verticalGradient(c.titreDegrade)).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(Brush.linearGradient(listOf(Color(0xFFFFC36B), Color(0xFFE8862A))))
+                    Modifier.size(48.dp).clip(RoundedCornerShape(6.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFFFFC36B), Color(0xFFE8862A))))
                         .border(2.dp, Color.White, RoundedCornerShape(6.dp)),
                     contentAlignment = Alignment.Center,
-                ) { Text(initiales, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+                ) { Text(initiales, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                 Text(
                     nomUtilisateur,
-                    style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp, shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 1f)),
+                    style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 1f)),
                     modifier = Modifier.padding(start = 12.dp),
                 )
             }
             Box(Modifier.fillMaxWidth().height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFF8B330), Color.Transparent))))
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                Column(Modifier.weight(1.1f).fillMaxHeight().background(if (c.sombre) Color(0xFF1E1E1E) else Color.White).padding(vertical = 6.dp)) {
-                    raccourcis.forEach { EntreeMenu(it, gras = true, onFermer = onFermer) }
+                // Colonne blanche : programmes épinglés ou « Tous les programmes »
+                Column(Modifier.weight(1.15f).fillMaxHeight().background(c.contenuFond).padding(vertical = 6.dp)) {
+                    AnimatedContent(
+                        targetState = tout,
+                        transitionSpec = {
+                            if (targetState) slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
+                            else slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
+                        },
+                        label = "programmes",
+                    ) { afficherTout ->
+                        Column {
+                            if (afficherTout) {
+                                tousLesProgrammes.forEach { EntreeMenu(it, grande = false, onFermer) }
+                            } else {
+                                epingles.forEach { EntreeMenu(it, grande = true, onFermer) }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, c.bordGris, Color.Transparent))))
+                    Row(
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { tout = !tout }.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = if (tout) Arrangement.Start else Arrangement.End,
+                    ) {
+                        if (tout) FlecheVerte(Icons.AutoMirrored.Filled.ArrowBack)
+                        Text(
+                            if (tout) "Précédent" else "Tous les programmes", fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                            color = c.texte, modifier = Modifier.padding(horizontal = 8.dp),
+                        )
+                        if (!tout) FlecheVerte(Icons.AutoMirrored.Filled.ArrowForward)
+                    }
                 }
+                // Colonne bleu clair : raccourcis système
                 Column(
                     Modifier.weight(1f).fillMaxHeight().background(c.menuColonneDroite)
                         .border(width = 1.dp, color = Color(0x2295BDEE), shape = RoundedCornerShape(0.dp)).padding(vertical = 6.dp),
                 ) {
-                    reglages.forEach { EntreeMenu(it, gras = false, onFermer = onFermer) }
+                    raccourcis.forEach { EntreeMenu(it, grande = false, onFermer, gras = true) }
                 }
             }
+            // Pied : fermer la session
             Row(
-                Modifier.fillMaxWidth().background(Brush.verticalGradient(c.titreDegrade)).padding(8.dp),
+                Modifier.fillMaxWidth().background(Brush.verticalGradient(c.titreDegrade)).padding(6.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
                 Row(
-                    Modifier.clip(RoundedCornerShape(4.dp)).clickable(role = Role.Button) { onFermer(); onDeconnexion() }.padding(8.dp),
+                    Modifier.clip(RoundedCornerShape(4.dp)).clickable(role = Role.Button) { onFermer(); onFermerSession() }.padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        Modifier.size(28.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFFF7A35C), Color(0xFFD9541A)))),
+                        Modifier.size(30.dp).clip(RoundedCornerShape(5.dp)).background(Brush.verticalGradient(listOf(Color(0xFFFFD27A), Color(0xFFE89A1E))))
+                            .border(1.dp, Color.White, RoundedCornerShape(5.dp)),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Filled.PowerSettingsNew, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp)) }
-                    Text("Se déconnecter", color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(start = 8.dp))
+                    ) { Icon(Icons.Filled.Key, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                    Text("Fermer la session", color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }
@@ -233,16 +315,53 @@ fun XpMenuDemarrer(
 }
 
 @Composable
-private fun EntreeMenu(entree: XpEntreeMenu, gras: Boolean, onFermer: () -> Unit) {
+private fun FlecheVerte(icone: ImageVector) {
+    Box(
+        Modifier.size(24.dp).clip(CircleShape).background(Brush.radialGradient(XpCouleursIcone.VERT)),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icone, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+}
+
+@Composable
+private fun EntreeMenu(entree: XpEntreeMenu, grande: Boolean, onFermer: () -> Unit, gras: Boolean = grande) {
     val c = Xp.couleurs
+    val interaction = remember { MutableInteractionSource() }
+    val appuye by interaction.collectIsPressedAsState()
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button) { onFermer(); entree.action() }.padding(horizontal = 10.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth()
+            .background(if (appuye) c.selection else Color.Transparent)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button) { onFermer(); entree.action() }
+            .padding(horizontal = 10.dp, vertical = if (grande) 9.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(entree.icone, contentDescription = null, tint = c.lien, modifier = Modifier.size(26.dp))
+        XpIconeCouleur(entree.icone, entree.couleurs, Modifier.size(if (grande) 32.dp else 24.dp))
         Column(Modifier.padding(start = 10.dp)) {
-            Text(entree.titre, fontSize = 15.sp, color = c.texte, fontWeight = if (gras) FontWeight.Bold else FontWeight.Normal)
-            entree.detail?.let { Text(it, fontSize = 12.sp, color = c.texteSecondaire) }
+            Text(entree.titre, fontSize = 15.sp, color = if (appuye) c.selectionTexte else c.texte, fontWeight = if (gras) FontWeight.Bold else FontWeight.Normal)
+            entree.detail?.let { Text(it, fontSize = 12.sp, color = if (appuye) c.selectionTexte else c.texteSecondaire) }
         }
+    }
+}
+
+// ---------------------------------------------------------------- Bureau
+
+/** Icône du bureau : grande icône colorée + libellé blanc ombré, surlignée au toucher. */
+@Composable
+fun XpIconeBureau(titre: String, icone: ImageVector, couleurs: List<Color>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val interaction = remember { MutableInteractionSource() }
+    val appuye by interaction.collectIsPressedAsState()
+    val echelle by animateFloatAsState(if (appuye) 0.92f else 1f, label = "icone")
+    Column(
+        modifier.width(92.dp).graphicsLayer { scaleX = echelle; scaleY = echelle }
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+            .padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        XpIconeCouleur(icone, couleurs, Modifier.size(48.dp))
+        Text(
+            titre,
+            style = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, shadow = Shadow(Color.Black, Offset(1.5f, 1.5f), 2f)),
+            modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(2.dp)).background(if (appuye) Color(0xFF316AC5) else Color.Transparent).padding(horizontal = 3.dp),
+            maxLines = 2,
+        )
     }
 }

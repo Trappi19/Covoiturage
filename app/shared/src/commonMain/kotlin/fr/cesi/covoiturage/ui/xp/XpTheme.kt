@@ -56,11 +56,23 @@ data class XpPalette(
     val progression: List<Color>,
     val enTeteAssistant: Color,
     val menuColonneDroite: Color,
+    // Explorateur
+    val contenuFond: Color,
+    val voletDegrade: List<Color>,
+    val panneauEnTete: List<Color>,
+    val panneauEnTeteSpecial: List<Color>,
+    val panneauCorps: Color,
+    val panneauTitre: Color,
+    val sectionTitre: Color,
+    val sectionTrait: Color,
+    val bordGris: Color,
+    val ongletSelection: Color,
+    val boutonTitreDegrade: List<Color>,
 )
 
 val XpBleu = XpPalette(
     sombre = false,
-    titreDegrade = listOf(Color(0xFF3D95FF), Color(0xFF0A5FE8), Color(0xFF0053EE), Color(0xFF0050E6), Color(0xFF0866F5)),
+    titreDegrade = listOf(Color(0xFF3B8CFF), Color(0xFF0058EE), Color(0xFF0054E3), Color(0xFF0055EA), Color(0xFF0061FF), Color(0xFF0046C9)),
     titreTexte = Color.White,
     cadre = Color(0xFF0831D9),
     fond = Color(0xFFECE9D8),
@@ -81,10 +93,10 @@ val XpBleu = XpPalette(
     coche = Color(0xFF21A121),
     groupeBord = Color(0xFFD0D0BF),
     groupeTitre = Color(0xFF0046D5),
-    tacheDegrade = listOf(Color(0xFF3F8CF3), Color(0xFF2663E0), Color(0xFF245EDC), Color(0xFF1F57D4), Color(0xFF1941A5)),
+    tacheDegrade = listOf(Color(0xFF3D86F2), Color(0xFF2A6BE6), Color(0xFF245EDC), Color(0xFF225AD9), Color(0xFF1E52C4)),
     tacheBouton = Color(0xFF3C81F3),
     tacheBoutonActif = Color(0xFF1E52B7),
-    zoneNotif = listOf(Color(0xFF19A6F2), Color(0xFF0F9BF0), Color(0xFF0C83D6)),
+    zoneNotif = listOf(Color(0xFF16A3F2), Color(0xFF0D8DEB), Color(0xFF0C80DC)),
     demarrerDegrade = listOf(Color(0xFF5FC75A), Color(0xFF3C9E37), Color(0xFF2F8E2B), Color(0xFF3FA13A)),
     lien = Color(0xFF0046D5),
     erreur = Color(0xFFC00000),
@@ -93,6 +105,17 @@ val XpBleu = XpPalette(
     progression = listOf(Color(0xFFB6F2B4), Color(0xFF2FB62F), Color(0xFF2CA52C), Color(0xFF9EE59C)),
     enTeteAssistant = Color.White,
     menuColonneDroite = Color(0xFFD3E5FA),
+    contenuFond = Color.White,
+    voletDegrade = listOf(Color(0xFF7BA2E7), Color(0xFF6375D6)),
+    panneauEnTete = listOf(Color.White, Color(0xFFC6D3F7)),
+    panneauEnTeteSpecial = listOf(Color(0xFF0C32D5), Color(0xFF2D63D8)),
+    panneauCorps = Color(0xFFD6DFF7),
+    panneauTitre = Color(0xFF215DC6),
+    sectionTitre = Color(0xFF0C327D),
+    sectionTrait = Color(0xFF7BA2E7),
+    bordGris = Color(0xFF919B9C),
+    ongletSelection = Color(0xFFFFC73C),
+    boutonTitreDegrade = listOf(Color(0xFF8DB2FF), Color(0xFF3D79F2), Color(0xFF225EE6), Color(0xFF2F6CEB)),
 )
 
 /** Variante sombre (fenêtres noires, accents verts et bleus). */
@@ -131,6 +154,17 @@ val XpNoir = XpPalette(
     progression = listOf(Color(0xFFB6F2B4), Color(0xFF2FB62F), Color(0xFF2CA52C), Color(0xFF9EE59C)),
     enTeteAssistant = Color(0xFF202020),
     menuColonneDroite = Color(0xFF233448),
+    contenuFond = Color(0xFF1E1E1E),
+    voletDegrade = listOf(Color(0xFF2C3E5C), Color(0xFF1B2638)),
+    panneauEnTete = listOf(Color(0xFF4A4A4A), Color(0xFF2E2E2E)),
+    panneauEnTeteSpecial = listOf(Color(0xFF1C3E8A), Color(0xFF2F5FB3)),
+    panneauCorps = Color(0xFF262B33),
+    panneauTitre = Color(0xFF9CC3FF),
+    sectionTitre = Color(0xFF9CC3FF),
+    sectionTrait = Color(0xFF3F5F94),
+    bordGris = Color(0xFF5A5A5A),
+    ongletSelection = Color(0xFF8FD16E),
+    boutonTitreDegrade = listOf(Color(0xFF6A6A6A), Color(0xFF3A3A3A), Color(0xFF242424), Color(0xFF333333)),
 )
 
 val LocalXp = staticCompositionLocalOf { XpBleu }
