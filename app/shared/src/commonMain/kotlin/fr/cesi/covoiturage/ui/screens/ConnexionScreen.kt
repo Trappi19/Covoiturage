@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.TimeToLeave
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -124,7 +125,7 @@ private fun Banniere() {
             Column(Modifier.padding(start = 14.dp)) {
                 Text(
                     "Covoiturage",
-                    style = TextStyle(
+                    style = LocalTextStyle.current + TextStyle(
                         color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic,
                         shadow = Shadow(Color(0x88000000), Offset(2f, 2f), 0f),
                     ),

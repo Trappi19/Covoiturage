@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.TimeToLeave
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -129,7 +130,7 @@ private fun BoutonDemarrer(enfonce: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.width(6.dp))
         Text(
             "démarrer",
-            style = TextStyle(
+            style = LocalTextStyle.current + TextStyle(
                 color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic,
                 shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 0f),
             ),
@@ -249,7 +250,7 @@ fun BoxScope.XpMenuDemarrer(
                 ) { Text(initiales, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                 Text(
                     nomUtilisateur,
-                    style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 0f)),
+                    style = LocalTextStyle.current + TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, shadow = Shadow(Color(0x99000000), Offset(1.5f, 1.5f), 0f)),
                     modifier = Modifier.padding(start = 12.dp),
                 )
             }
@@ -362,7 +363,7 @@ fun XpIconeBureau(titre: String, icone: ImageVector, couleurs: List<Color>, onCl
         XpIconeCouleur(icone, couleurs, Modifier.size(48.dp))
         Text(
             titre,
-            style = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, shadow = Shadow(Color.Black, Offset(1.5f, 1.5f), 0f)),
+            style = LocalTextStyle.current + TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, shadow = Shadow(Color.Black, Offset(1.5f, 1.5f), 0f)),
             modifier = Modifier.padding(top = 4.dp).clip(RectangleShape).background(if (appuye) Color(0xFF316AC5) else Color.Transparent).padding(horizontal = 3.dp),
             maxLines = 2,
         )

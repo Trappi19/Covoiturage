@@ -35,6 +35,18 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.foundation.Image
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,27 +85,39 @@ object XpCouleursIcone {
     val CYAN = listOf(Color(0xFFB4F1FF), Color(0xFF2EB6E0), Color(0xFF117FA8))
 }
 
-/** Icône vectorielle remplie d'un dégradé avec une légère ombre portée. */
+/**
+ * Icône « pixel » : l'icône vectorielle est dessinée en tout petit ([resolution] × [resolution] pixels),
+ * avec une ombre décalée d'un pixel, puis agrandie sans lissage (gros pixels nets).
+ */
 @Composable
-fun XpIconeCouleur(icone: ImageVector, couleurs: List<Color>, modifier: Modifier = Modifier, ombre: Boolean = true) {
-    Box(modifier) {
-        if (ombre) Icon(
-            icone, contentDescription = null, tint = Color(0x40000000),
-            modifier = Modifier.matchParentSize().padding(start = 1.5.dp, top = 1.5.dp),
-        )
-        Icon(
-            icone, contentDescription = null, tint = Color.Black,
-            modifier = Modifier.matchParentSize()
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithCache {
-                    val degrade = SolidColor(aplat(couleurs))
-                    onDrawWithContent {
-                        drawContent()
-                        drawRect(degrade, blendMode = BlendMode.SrcAtop)
-                    }
-                },
-        )
+fun XpIconeCouleur(
+    icone: ImageVector,
+    couleurs: List<Color>,
+    modifier: Modifier = Modifier,
+    ombre: Boolean = true,
+    resolution: Int = 16,
+) {
+    val peintre = rememberVectorPainter(icone)
+    val couleur = aplat(couleurs)
+    val sens = LocalLayoutDirection.current
+    val image = remember(icone, couleur, ombre, resolution, sens) {
+        val n = resolution.toFloat()
+        val bitmap = ImageBitmap(resolution + 1, resolution + 1)
+        CanvasDrawScope().draw(Density(1f), sens, Canvas(bitmap), Size(n + 1f, n + 1f)) {
+            if (ombre) translate(1f, 1f) {
+                with(peintre) { draw(Size(n, n), colorFilter = ColorFilter.tint(Color(0x70000000))) }
+            }
+            with(peintre) { draw(Size(n, n), colorFilter = ColorFilter.tint(couleur)) }
+        }
+        bitmap
     }
+    Image(
+        bitmap = image,
+        contentDescription = null,
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+        filterQuality = FilterQuality.None,
+    )
 }
 
 // ---------------------------------------------------------------- Barres

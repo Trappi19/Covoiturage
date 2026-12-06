@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -116,7 +117,7 @@ private fun XpBarreTitre(
             }
             Text(
                 titre,
-                style = TextStyle(
+                style = LocalTextStyle.current + TextStyle(
                     color = c.titreTexte, fontWeight = FontWeight.Bold, fontSize = if (plein) 16.sp else 15.sp,
                     shadow = Shadow(Color(0xCC0A1E5A), Offset(1.5f, 1.5f), 0f),
                 ),

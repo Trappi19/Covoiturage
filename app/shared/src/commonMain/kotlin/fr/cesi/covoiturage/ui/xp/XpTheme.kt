@@ -2,6 +2,14 @@ package fr.cesi.covoiturage.ui.xp
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import covoiturage.app.shared.generated.resources.Res
+import covoiturage.app.shared.generated.resources.pixelify_sans
+import org.jetbrains.compose.resources.Font
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -195,6 +203,43 @@ fun XpTheme(sombre: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
         surfaceContainerHigh = Color.White, error = p.erreur, outline = p.champBord,
     )
     CompositionLocalProvider(LocalXp provides p) {
-        MaterialTheme(colorScheme = schema, content = content)
+        MaterialTheme(colorScheme = schema, typography = typographiePixel(), content = content)
     }
+}
+
+/** Police pixel « Pixelify Sans » (licence SIL OFL, voir docs/licences), police variable de 400 à 700. */
+@OptIn(ExperimentalTextApi::class)
+@Composable
+fun policePixel(): FontFamily = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.Black).map { poids ->
+        Font(
+            Res.font.pixelify_sans,
+            weight = poids,
+            variationSettings = FontVariation.Settings(FontVariation.weight(poids.weight.coerceIn(400, 700))),
+        )
+    },
+)
+
+/** Typographie Material dont tous les styles utilisent la police pixel. */
+@Composable
+private fun typographiePixel(): Typography {
+    val police = policePixel()
+    val base = Typography()
+    return Typography(
+        displayLarge = base.displayLarge.copy(fontFamily = police),
+        displayMedium = base.displayMedium.copy(fontFamily = police),
+        displaySmall = base.displaySmall.copy(fontFamily = police),
+        headlineLarge = base.headlineLarge.copy(fontFamily = police),
+        headlineMedium = base.headlineMedium.copy(fontFamily = police),
+        headlineSmall = base.headlineSmall.copy(fontFamily = police),
+        titleLarge = base.titleLarge.copy(fontFamily = police),
+        titleMedium = base.titleMedium.copy(fontFamily = police),
+        titleSmall = base.titleSmall.copy(fontFamily = police),
+        bodyLarge = base.bodyLarge.copy(fontFamily = police),
+        bodyMedium = base.bodyMedium.copy(fontFamily = police),
+        bodySmall = base.bodySmall.copy(fontFamily = police),
+        labelLarge = base.labelLarge.copy(fontFamily = police),
+        labelMedium = base.labelMedium.copy(fontFamily = police),
+        labelSmall = base.labelSmall.copy(fontFamily = police),
+    )
 }

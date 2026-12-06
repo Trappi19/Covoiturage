@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,7 +69,7 @@ fun XpChampTexte(
             onValueChange = onValeur,
             enabled = enabled,
             singleLine = singleLine,
-            textStyle = TextStyle(fontSize = 16.sp, color = if (enabled) c.texte else c.texteDesactive),
+            textStyle = LocalTextStyle.current + TextStyle(fontSize = 16.sp, color = if (enabled) c.texte else c.texteDesactive),
             cursorBrush = SolidColor(c.texte),
             keyboardOptions = clavier,
             keyboardActions = actions,
