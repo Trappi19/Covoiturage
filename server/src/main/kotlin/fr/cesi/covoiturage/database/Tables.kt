@@ -44,6 +44,8 @@ object SalarieTable : Table("salarie") {
     val role = varchar("role", 10)
     val telephone = varchar("telephone", 20).nullable()
     val posteId = integer("poste_id").references(PosteTable.id)
+    /** Véhicule affiché sur le profil (clé étrangère déclarée dans la migration V6). */
+    val vehiculePrincipalId = integer("vehicule_principal_id").nullable()
     val adresse = varchar("adresse", 255)
     val latitude = decimal("latitude", 9, 6)
     val longitude = decimal("longitude", 9, 6)

@@ -68,7 +68,7 @@ fun AccueilScreen(
                 volet = { large ->
                     XpPanneau("Tâches de covoiturage", special = true) {
                         XpLienTache("Actualiser", Icons.Filled.Refresh, XpCouleursIcone.VERT, { vm.rafraichir() })
-                        XpLienTache(if (profil.vehicule == null) "Ajouter un véhicule" else "Gérer mon véhicule", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, versVehicule)
+                        XpLienTache(if (profil.vehicules.isEmpty()) "Ajouter un véhicule" else "Gérer mes véhicules", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, versVehicule)
                         XpLienTache("Modifier mon profil", Icons.Filled.Edit, XpCouleursIcone.JAUNE, versModifierProfil)
                     }
                     XpPanneau("Autres emplacements", ouvertParDefaut = large) {
@@ -104,7 +104,7 @@ fun AccueilScreen(
                     )
                 }
 
-                XpSectionTitre("Mon véhicule")
+                XpSectionTitre(if (profil.vehicules.size > 1) "Mes véhicules" else "Mon véhicule")
                 val v = profil.vehicule
                 if (v == null) {
                     XpTuile(
@@ -114,7 +114,11 @@ fun AccueilScreen(
                 } else {
                     XpTuile(
                         "${v.marque} ${v.modele}", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE,
-                        lignes = listOf("${v.couleur} · ${v.immatriculation}", "${v.nbPlaces - 1} place(s) à proposer"),
+                        lignes = listOfNotNull(
+                            "${v.couleur} · ${v.immatriculation}",
+                            "${v.nbPlaces - 1} place(s) à proposer",
+                            (profil.vehicules.size - 1).takeIf { it > 0 }?.let { "et $it autre(s) véhicule(s)" },
+                        ),
                         onClick = versVehicule,
                     )
                 }

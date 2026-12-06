@@ -23,7 +23,10 @@ import fr.cesi.covoiturage.ui.screens.DemarrageScreen
 import fr.cesi.covoiturage.ui.screens.InscriptionScreen
 import fr.cesi.covoiturage.ui.screens.ModifierProfilScreen
 import fr.cesi.covoiturage.ui.screens.PrincipalScreen
+import fr.cesi.covoiturage.ui.screens.MesVehiculesScreen
 import fr.cesi.covoiturage.ui.screens.VehiculeScreen
+import fr.cesi.covoiturage.viewmodel.VehiculeViewModel
+import androidx.navigation.toRoute
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
@@ -33,7 +36,9 @@ import org.koin.compose.koinInject
 @Serializable object RouteInscription
 @Serializable object RoutePrincipal
 @Serializable object RouteModifierProfil
-@Serializable object RouteVehicule
+@Serializable object RouteVehicules
+/** Ajout ([id] = -1) ou modification d'un véhicule. */
+@Serializable data class RouteVehicule(val id: Int = VehiculeViewModel.NOUVEAU)
 
 /** Remplace toute la pile de navigation par [route]. */
 private fun NavHostController.reinitialiserVers(route: Any) = navigate(route) {
@@ -92,10 +97,20 @@ fun AppNavigation(session: SessionStore = koinInject()) {
             PrincipalScreen(
                 messages = messages,
                 versModifierProfil = { nav.navigate(RouteModifierProfil) },
-                versVehicule = { nav.navigate(RouteVehicule) },
+                versVehicule = { nav.navigate(RouteVehicules) },
             )
         }
         composable<RouteModifierProfil> { ModifierProfilScreen(retour = retourAvecMessage) }
-        composable<RouteVehicule> { VehiculeScreen(retour = retourAvecMessage) }
+        composable<RouteVehicules> {
+            MesVehiculesScreen(
+                messages = messages,
+                retour = { nav.popBackStack() },
+                versAjouter = { nav.navigate(RouteVehicule()) },
+                versModifier = { id -> nav.navigate(RouteVehicule(id)) },
+            )
+        }
+        composable<RouteVehicule> { entree ->
+            VehiculeScreen(vehiculeId = entree.toRoute<RouteVehicule>().id, retour = retourAvecMessage)
+        }
     }
 }

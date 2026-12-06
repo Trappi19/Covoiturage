@@ -66,7 +66,7 @@ fun ProfilScreen(
         volet = { large ->
             XpPanneau("Tâches du compte", special = true) {
                 XpLienTache("Modifier mon profil", Icons.Filled.Edit, XpCouleursIcone.JAUNE, versModifierProfil)
-                XpLienTache(if (p.vehicule == null) "Ajouter un véhicule" else "Gérer mon véhicule", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, versVehicule)
+                XpLienTache(if (p.vehicules.isEmpty()) "Ajouter un véhicule" else "Gérer mes véhicules", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, versVehicule)
                 XpLienTache("Changer de serveur", Icons.Filled.Dns, XpCouleursIcone.GRIS, onServeur)
                 XpLienTache("Fermer la session", Icons.Filled.Key, XpCouleursIcone.ORANGE, onDeconnexion)
             }
@@ -105,12 +105,18 @@ fun ProfilScreen(
         XpSectionTitre("Domicile")
         XpTuile(p.adresse, Icons.Filled.Home, XpCouleursIcone.ORANGE, onClick = versModifierProfil)
 
-        XpSectionTitre("Véhicule")
+        XpSectionTitre("Véhicule affiché")
         val v = p.vehicule
         XpTuile(
             v?.let { "${it.marque} ${it.modele}" } ?: "Aucun véhicule",
             Icons.Filled.DirectionsCar, if (v == null) XpCouleursIcone.GRIS else XpCouleursIcone.ROUGE,
-            lignes = v?.let { listOf("${it.couleur} · ${it.immatriculation}", "${it.nbPlaces} places (dont conducteur)") } ?: listOf("Touchez pour en ajouter un"),
+            lignes = v?.let {
+                listOfNotNull(
+                    "${it.couleur} · ${it.immatriculation}",
+                    "${it.nbPlaces} places (dont conducteur)",
+                    (p.vehicules.size - 1).takeIf { n -> n > 0 }?.let { n -> "et $n autre(s) véhicule(s) : touchez pour changer" },
+                )
+            } ?: listOf("Touchez pour en ajouter un"),
             onClick = versVehicule,
         )
 

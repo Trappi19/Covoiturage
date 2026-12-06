@@ -25,6 +25,8 @@ object Regles {
     /** Places totales du véhicule, conducteur inclus. */
     const val NB_PLACES_MIN = 2
     const val NB_PLACES_MAX = 9
+    /** Nombre maximum de véhicules enregistrés par salarié. */
+    const val VEHICULES_MAX = 5
 
     // --- Compte ---
     const val MOT_DE_PASSE_MIN = 8

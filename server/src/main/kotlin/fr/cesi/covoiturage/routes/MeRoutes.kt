@@ -11,6 +11,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 
@@ -24,16 +25,25 @@ fun Route.meRoutes(salaries: SalarieService, vehicules: VehiculeService) {
             call.respond(salaries.modifierProfil(call.salarieId(), call.receive<UpdateProfilRequest>()))
         }
 
-        route("/vehicule") {
+        route("/vehicules") {
             get {
-                call.respond(vehicules.monVehicule(call.salarieId()))
+                call.respond(vehicules.mesVehicules(call.salarieId()))
             }
-            put {
-                call.respond(vehicules.enregistrer(call.salarieId(), call.receive<VehiculeRequest>()))
+            post {
+                call.respond(HttpStatusCode.Created, vehicules.ajouter(call.salarieId(), call.receive<VehiculeRequest>()))
             }
-            delete {
-                vehicules.supprimer(call.salarieId())
-                call.respond(HttpStatusCode.NoContent)
+            route("/{id}") {
+                put {
+                    call.respond(vehicules.modifier(call.salarieId(), call.idParam(), call.receive<VehiculeRequest>()))
+                }
+                delete {
+                    vehicules.supprimer(call.salarieId(), call.idParam())
+                    call.respond(HttpStatusCode.NoContent)
+                }
+                // Véhicule affiché sur le profil
+                put("/principal") {
+                    call.respond(vehicules.definirPrincipal(call.salarieId(), call.idParam()))
+                }
             }
         }
     }

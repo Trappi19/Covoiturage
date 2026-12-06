@@ -55,7 +55,8 @@ class AuthService(
                     dateInscription = maintenant(),
                 )
             )
-            req.vehicule?.let { vehicules.creer(id, it) }
+            // Le véhicule saisi à l'inscription devient le véhicule affiché sur le profil
+            req.vehicule?.let { vehicules.definirPrincipal(id, vehicules.creer(id, it)) }
             salaries.profil(id)!!
         }
         return AuthResponse(jwt.generer(profil.id), profil)
