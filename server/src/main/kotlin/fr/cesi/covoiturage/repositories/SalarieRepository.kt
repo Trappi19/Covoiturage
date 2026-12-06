@@ -88,7 +88,7 @@ class SalarieRepository {
         SalarieTable
             .join(PosteTable, JoinType.INNER, SalarieTable.posteId, PosteTable.id)
             .join(ServiceTable, JoinType.INNER, PosteTable.serviceId, ServiceTable.id)
-            .join(VehiculeTable, JoinType.LEFT, SalarieTable.id, VehiculeTable.salarieId)
+            .join(VehiculeTable, JoinType.LEFT, SalarieTable.vehiculePrincipalId, VehiculeTable.id)
             .selectAll()
             .where { SalarieTable.id eq id }
             .singleOrNull()
@@ -104,8 +104,12 @@ class SalarieRepository {
                     latitude = row[SalarieTable.latitude].toDouble(),
                     longitude = row[SalarieTable.longitude].toDouble(),
                     dateInscription = row[SalarieTable.dateInscription],
-                    vehicule = row.getOrNull(VehiculeTable.id)?.let { row.toVehiculeDto() },
+                    vehicule = row.getOrNull(VehiculeTable.id)?.let { row.toVehiculeDto().copy(principal = true) },
                     role = Role.valueOf(row[SalarieTable.role]),
+                    vehicules = VehiculeTable.selectAll()
+                        .where { VehiculeTable.salarieId eq id }
+                        .orderBy(VehiculeTable.id)
+                        .map { v -> v.toVehiculeDto().let { it.copy(principal = it.id == row[SalarieTable.vehiculePrincipalId]) } },
                 )
             }
 

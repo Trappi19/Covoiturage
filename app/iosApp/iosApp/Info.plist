@@ -4,6 +4,11 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Application utilisable uniquement en portrait -->
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Votre position sert à renseigner l'adresse de votre domicile pour trouver des collègues proches.</string>
 	<key>NSAppTransportSecurity</key>

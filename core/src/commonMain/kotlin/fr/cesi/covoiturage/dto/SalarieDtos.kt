@@ -17,8 +17,11 @@ data class SalarieDto(
     val latitude: Double,
     val longitude: Double,
     val dateInscription: LocalDateTime,
+    /** Véhicule affiché sur le profil (null si aucun véhicule). */
     val vehicule: VehiculeDto?,
     val role: Role = Role.SALARIE,
+    /** Tous les véhicules du salarié (le véhicule affiché a principal = true). */
+    val vehicules: List<VehiculeDto> = emptyList(),
 )
 
 /** Informations d'un collègue visibles par les autres (contact, sans adresse exacte). */

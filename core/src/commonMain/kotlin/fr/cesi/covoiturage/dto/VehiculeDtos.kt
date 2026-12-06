@@ -11,6 +11,8 @@ data class VehiculeDto(
     val immatriculation: String,
     /** Places totales, conducteur inclus. */
     val nbPlaces: Int,
+    /** Vrai pour le véhicule affiché sur le profil (et utilisé par défaut pour proposer un trajet). */
+    val principal: Boolean = false,
 )
 
 @Serializable
