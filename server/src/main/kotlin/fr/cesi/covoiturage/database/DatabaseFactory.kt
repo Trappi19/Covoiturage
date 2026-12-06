@@ -25,15 +25,20 @@ class AppDatabase(private val dataSource: HikariDataSource, val exposed: Databas
 object DatabaseFactory {
     private val log = LoggerFactory.getLogger(DatabaseFactory::class.java)
 
-    /** Ouvre le pool, applique les migrations Flyway (schéma + jeu de données) puis branche Exposed. */
-    fun connect(config: DatabaseConfig): AppDatabase {
+    /**
+     * Ouvre le pool, applique les migrations Flyway (schéma + jeu de données) puis branche Exposed.
+     * [viderAvant] (tests uniquement) supprime tout le contenu de la base avant migration :
+     * refusé si le nom de la base ne se termine pas par "_test".
+     */
+    fun connect(config: DatabaseConfig, viderAvant: Boolean = false): AppDatabase {
+        require(!viderAvant || config.safeUrl.endsWith("_test")) { "Nettoyage interdit hors d'une base *_test" }
         log.info("Connexion à ${config.safeUrl} (utilisateur ${config.user})")
         val dataSource = openPool(config)
         try {
-            migrate(dataSource)
+            migrate(dataSource, viderAvant)
         } catch (e: FlywayException) {
             dataSource.close()
-            throw DatabaseStartupException("échec des migrations Flyway : ${e.message?.lineSequence()?.firstOrNull()}", e)
+            throw StartupException("échec des migrations Flyway : ${e.message?.lineSequence()?.firstOrNull()}", e)
         }
         return AppDatabase(dataSource, Database.connect(dataSource))
     }
@@ -54,16 +59,18 @@ object DatabaseFactory {
         return try {
             HikariDataSource(hikari)
         } catch (e: HikariPool.PoolInitializationException) {
-            throw DatabaseStartupException(explain(e, config), e)
+            throw StartupException(explain(e, config), e)
         }
     }
 
-    private fun migrate(dataSource: HikariDataSource) {
-        val result = Flyway.configure()
+    private fun migrate(dataSource: HikariDataSource, viderAvant: Boolean) {
+        val flyway = Flyway.configure()
             .dataSource(dataSource)
             .locations("classpath:db/migration")
+            .cleanDisabled(!viderAvant)
             .load()
-            .migrate()
+        if (viderAvant) flyway.clean()
+        val result = flyway.migrate()
         log.info("Migrations Flyway : ${result.migrationsExecuted} appliquée(s), schéma en version ${result.targetSchemaVersion ?: "à jour"}")
     }
 
