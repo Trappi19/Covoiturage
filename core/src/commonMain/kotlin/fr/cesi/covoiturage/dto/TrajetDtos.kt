@@ -10,7 +10,8 @@ import kotlinx.serialization.Serializable
 data class TrajetDto(
     val id: Int,
     val conducteur: SalarieResumeDto,
-    val vehicule: VehiculeDto,
+    /** Null uniquement pour un trajet passé dont le véhicule a été supprimé depuis. */
+    val vehicule: VehiculeDto?,
     val date: LocalDate,
     val sens: Sens,
     /** Début du poste (aller) ou fin du poste (retour). */
