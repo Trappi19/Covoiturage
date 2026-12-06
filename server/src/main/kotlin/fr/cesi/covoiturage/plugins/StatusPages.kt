@@ -11,6 +11,8 @@ import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
 import io.ktor.server.response.respond
+import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
+import java.sql.SQLIntegrityConstraintViolationException
 
 /** Toutes les erreurs sont renvoyées au format [ErrorResponse]. */
 fun Application.configureStatusPages() {
@@ -21,6 +23,15 @@ fun Application.configureStatusPages() {
         // Corps JSON illisible, paramètre manquant ou mal typé
         exception<BadRequestException> { call, _ ->
             call.respond(HttpStatusCode.BadRequest, ErrorResponse("REQUETE_INVALIDE", "Requête invalide ou incomplète"))
+        }
+        // Contrainte UNIQUE / clé étrangère violée (ex. deux requêtes simultanées) : conflit, pas erreur serveur
+        exception<ExposedSQLException> { call, e ->
+            if (e.cause is SQLIntegrityConstraintViolationException) {
+                call.respond(HttpStatusCode.Conflict, ErrorResponse("CONFLIT", "Opération impossible : donnée déjà existante ou liée"))
+            } else {
+                call.application.log.error("Erreur SQL sur ${call.request.httpMethod.value} ${call.request.path()}", e)
+                call.respond(HttpStatusCode.InternalServerError, ErrorResponse("ERREUR_SERVEUR", "Erreur interne du serveur"))
+            }
         }
         exception<Throwable> { call, e ->
             call.application.log.error("Erreur inattendue sur ${call.request.httpMethod.value} ${call.request.path()}", e)

@@ -3,43 +3,41 @@ package fr.cesi.covoiturage
 import fr.cesi.covoiturage.database.DatabaseConfig
 import fr.cesi.covoiturage.dto.ErrorResponse
 import fr.cesi.covoiturage.dto.HealthResponse
+import fr.cesi.covoiturage.support.TestEnv
+import fr.cesi.covoiturage.support.apiTest
 import io.ktor.client.call.body
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
-import io.ktor.serialization.kotlinx.json.json
-import io.ktor.server.testing.ApplicationTestBuilder
+import io.ktor.server.config.MapApplicationConfig
 import io.ktor.server.testing.testApplication
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.kotlinx.json.json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 class ApplicationTest {
 
-    private fun ApplicationTestBuilder.jsonClient() = createClient {
-        install(ContentNegotiation) { json() }
-    }
-
     @Test
-    fun `health renvoie UP quand la base répond`() = testApplication {
-        application { apiModule(dbCheck = { true }) }
-        val response = jsonClient().get("/health")
+    fun `health renvoie UP quand la base répond`() = apiTest { client ->
+        val response = client.get("/health")
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals(HealthResponse("UP", "UP"), response.body())
     }
 
     @Test
     fun `health renvoie 503 quand la base est injoignable`() = testApplication {
-        application { apiModule(dbCheck = { false }) }
-        val response = jsonClient().get("/health")
+        environment { config = MapApplicationConfig() }
+        application { apiModule(TestEnv.database, TestEnv.jwt, healthCheck = { false }) }
+        val client = createClient { install(ContentNegotiation) { json() } }
+        val response = client.get("/health")
         assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
         assertEquals("DOWN", response.body<HealthResponse>().database)
     }
 
     @Test
-    fun `route inconnue renvoie une erreur JSON`() = testApplication {
-        application { apiModule(dbCheck = { true }) }
-        val response = jsonClient().get("/inexistant")
+    fun `route inconnue renvoie une erreur JSON`() = apiTest { client ->
+        val response = client.get("/inexistant")
         assertEquals(HttpStatusCode.NotFound, response.status)
         assertEquals("INTROUVABLE", response.body<ErrorResponse>().code)
     }

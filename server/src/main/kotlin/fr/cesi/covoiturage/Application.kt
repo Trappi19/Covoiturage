@@ -1,10 +1,13 @@
 package fr.cesi.covoiturage
 
+import fr.cesi.covoiturage.auth.JwtConfig
+import fr.cesi.covoiturage.database.AppDatabase
 import fr.cesi.covoiturage.database.DatabaseConfig
 import fr.cesi.covoiturage.database.DatabaseFactory
-import fr.cesi.covoiturage.database.DatabaseStartupException
+import fr.cesi.covoiturage.database.StartupException
 import fr.cesi.covoiturage.plugins.configureMonitoring
 import fr.cesi.covoiturage.plugins.configureRouting
+import fr.cesi.covoiturage.plugins.configureSecurity
 import fr.cesi.covoiturage.plugins.configureSerialization
 import fr.cesi.covoiturage.plugins.configureStatusPages
 import io.ktor.server.application.Application
@@ -21,23 +24,29 @@ fun main(args: Array<String>) {
     EngineMain.main(args)
 }
 
-/** Module principal : connexion à la base puis configuration de l'API. */
+/** Module principal : lecture de la configuration, connexion à la base puis configuration de l'API. */
 fun Application.module() {
-    val database = try {
-        DatabaseFactory.connect(DatabaseConfig.from(environment.config))
-    } catch (e: DatabaseStartupException) {
+    val (database, jwt) = try {
+        val jwt = JwtConfig.from(environment.config)
+        DatabaseFactory.connect(DatabaseConfig.from(environment.config)) to jwt
+    } catch (e: StartupException) {
         log.error("\n\n  ❌ Démarrage impossible : ${e.message}\n")
         exitProcess(1)
     }
     monitor.subscribe(ApplicationStopped) { database.close() }
 
-    apiModule(dbCheck = database::isHealthy)
+    apiModule(database, jwt)
 }
 
-/** Configuration de l'API, sans dépendance directe à la base (testable). */
-fun Application.apiModule(dbCheck: () -> Boolean) {
+/** Configuration de l'API à partir d'une base déjà connectée (utilisé aussi par les tests). */
+fun Application.apiModule(
+    database: AppDatabase,
+    jwt: JwtConfig,
+    healthCheck: () -> Boolean = database::isHealthy,
+) {
     configureSerialization()
     configureMonitoring()
     configureStatusPages()
-    configureRouting(dbCheck)
+    configureSecurity(jwt)
+    configureRouting(Services(database, jwt), healthCheck)
 }

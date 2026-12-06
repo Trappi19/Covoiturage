@@ -19,7 +19,7 @@ data class DatabaseConfig(
         fun from(config: ApplicationConfig): DatabaseConfig {
             val user = config.propertyOrNull("database.user")?.getString()
             if (user.isNullOrBlank()) {
-                throw DatabaseStartupException(
+                throw StartupException(
                     "la variable DB_USER n'est pas définie. Copiez .env.example en .env et renseignez vos identifiants MariaDB."
                 )
             }
@@ -33,4 +33,5 @@ data class DatabaseConfig(
     }
 }
 
-class DatabaseStartupException(message: String, cause: Throwable? = null) : Exception(message, cause)
+/** Erreur de configuration ou d'environnement empêchant le démarrage (message destiné au développeur). */
+class StartupException(message: String, cause: Throwable? = null) : Exception(message, cause)
