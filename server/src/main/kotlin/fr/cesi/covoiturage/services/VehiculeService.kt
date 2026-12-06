@@ -6,58 +6,87 @@ import fr.cesi.covoiturage.dto.VehiculeDto
 import fr.cesi.covoiturage.dto.VehiculeRequest
 import fr.cesi.covoiturage.errors.ConflictException
 import fr.cesi.covoiturage.errors.NotFoundException
+import fr.cesi.covoiturage.regles.Regles
 import fr.cesi.covoiturage.regles.Validation
 import fr.cesi.covoiturage.repositories.VehiculeRepository
 
-/** Véhicule du salarié connecté (0 ou 1 par salarié). */
+/**
+ * Véhicules du salarié connecté : jusqu'à [Regles.VEHICULES_MAX], dont un « principal »
+ * affiché sur le profil. Un salarié ne peut agir que sur ses propres véhicules (sinon 404).
+ */
 class VehiculeService(
     private val db: AppDatabase,
     private val vehicules: VehiculeRepository,
 ) {
-    suspend fun monVehicule(salarieId: Int): VehiculeDto =
-        db.query { vehicules.parSalarie(salarieId) } ?: throw aucunVehicule()
+    suspend fun mesVehicules(salarieId: Int): List<VehiculeDto> = db.query { vehicules.liste(salarieId) }
 
-    /** Crée le véhicule ou remplace ses informations s'il existe déjà. */
-    suspend fun enregistrer(salarieId: Int, requete: VehiculeRequest): VehiculeDto {
-        val req = requete.copy(
-            marque = requete.marque.trim(),
-            modele = requete.modele.trim(),
-            couleur = requete.couleur.trim(),
-            immatriculation = Validation.normaliserImmatriculation(requete.immatriculation),
-        )
+    /** Ajoute un véhicule ; le premier devient automatiquement le véhicule affiché. */
+    suspend fun ajouter(salarieId: Int, requete: VehiculeRequest): VehiculeDto {
+        val req = requete.normaliser()
         Validation.valider(req).verifier()
-
         return db.query {
-            if (vehicules.immatriculationPrise(req.immatriculation, saufSalarieId = salarieId)) {
-                throw ConflictException("Cette immatriculation est déjà enregistrée", "IMMATRICULATION_DEJA_UTILISEE")
+            if (vehicules.compter(salarieId) >= Regles.VEHICULES_MAX) {
+                throw ConflictException("Vous avez déjà ${Regles.VEHICULES_MAX} véhicules enregistrés", "NB_VEHICULES_MAX")
             }
-            val actuel = vehicules.parSalarie(salarieId)
-            if (actuel == null) {
-                vehicules.creer(salarieId, req)
-            } else {
-                // placesProposées ≤ nbPlaces - 1 doit rester vrai pour les trajets déjà proposés
-                val maxProposees = vehicules.maxPlacesTrajetsAVenir(actuel.id)
-                if (maxProposees != null && maxProposees > req.nbPlaces - 1) {
-                    throw ConflictException(
-                        "Un trajet à venir propose $maxProposees place(s) : le véhicule doit compter au moins ${maxProposees + 1} places",
-                        "PLACES_INSUFFISANTES",
-                    )
-                }
-                vehicules.modifier(actuel.id, req)
-            }
-            vehicules.parSalarie(salarieId)!!
+            verifierImmatriculation(req.immatriculation, saufVehiculeId = null)
+            val id = vehicules.creer(salarieId, req)
+            if (vehicules.principal(salarieId) == null) vehicules.definirPrincipal(salarieId, id)
+            vehicules.duSalarie(salarieId, id)!!
         }
     }
 
-    suspend fun supprimer(salarieId: Int) {
+    suspend fun modifier(salarieId: Int, vehiculeId: Int, requete: VehiculeRequest): VehiculeDto {
+        val req = requete.normaliser()
+        Validation.valider(req).verifier()
+        return db.query {
+            vehicules.duSalarie(salarieId, vehiculeId) ?: throw introuvable()
+            verifierImmatriculation(req.immatriculation, saufVehiculeId = vehiculeId)
+            // placesProposées ≤ nbPlaces - 1 doit rester vrai pour les trajets déjà proposés
+            val maxProposees = vehicules.maxPlacesTrajetsAVenir(vehiculeId)
+            if (maxProposees != null && maxProposees > req.nbPlaces - 1) {
+                throw ConflictException(
+                    "Un trajet à venir propose $maxProposees place(s) : le véhicule doit compter au moins ${maxProposees + 1} places",
+                    "PLACES_INSUFFISANTES",
+                )
+            }
+            vehicules.modifier(vehiculeId, req)
+            vehicules.duSalarie(salarieId, vehiculeId)!!
+        }
+    }
+
+    /** Supprime un véhicule ; si c'était le véhicule affiché, le plus ancien restant le remplace. */
+    suspend fun supprimer(salarieId: Int, vehiculeId: Int) {
         db.query {
-            val actuel = vehicules.parSalarie(salarieId) ?: throw aucunVehicule()
-            if (vehicules.maxPlacesTrajetsAVenir(actuel.id) != null) {
-                throw ConflictException("Annulez d'abord vos trajets à venir avant de supprimer votre véhicule", "TRAJETS_A_VENIR")
+            val vehicule = vehicules.duSalarie(salarieId, vehiculeId) ?: throw introuvable()
+            if (vehicules.maxPlacesTrajetsAVenir(vehiculeId) != null) {
+                throw ConflictException("Annulez d'abord les trajets à venir qui utilisent ce véhicule", "TRAJETS_A_VENIR")
             }
-            vehicules.supprimer(actuel.id)
+            vehicules.supprimer(vehiculeId)
+            if (vehicule.principal) {
+                vehicules.definirPrincipal(salarieId, vehicules.liste(salarieId).firstOrNull()?.id)
+            }
         }
     }
 
-    private fun aucunVehicule() = NotFoundException("Aucun véhicule enregistré", "AUCUN_VEHICULE")
+    /** Choisit le véhicule affiché sur le profil ; renvoie la liste à jour. */
+    suspend fun definirPrincipal(salarieId: Int, vehiculeId: Int): List<VehiculeDto> = db.query {
+        vehicules.duSalarie(salarieId, vehiculeId) ?: throw introuvable()
+        vehicules.definirPrincipal(salarieId, vehiculeId)
+        vehicules.liste(salarieId)
+    }
+
+    private fun verifierImmatriculation(immatriculation: String, saufVehiculeId: Int?) {
+        if (vehicules.immatriculationPrise(immatriculation, saufVehiculeId)) {
+            throw ConflictException("Cette immatriculation est déjà enregistrée", "IMMATRICULATION_DEJA_UTILISEE")
+        }
+    }
+
+    private fun VehiculeRequest.normaliser() = copy(
+        marque = marque.trim(),
+        modele = modele.trim(),
+        couleur = couleur.trim(),
+        immatriculation = Validation.normaliserImmatriculation(immatriculation),
+    )
+
+    private fun introuvable() = NotFoundException("Véhicule introuvable", "VEHICULE_INTROUVABLE")
 }
