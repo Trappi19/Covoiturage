@@ -65,7 +65,8 @@ object VehiculeTable : Table("vehicule") {
 object TrajetTable : Table("trajet") {
     val id = integer("id").autoIncrement()
     val conducteurId = integer("conducteur_id").references(SalarieTable.id)
-    val vehiculeId = integer("vehicule_id").references(VehiculeTable.id)
+    /** Null si le véhicule a été supprimé depuis (trajets passés uniquement). */
+    val vehiculeId = integer("vehicule_id").references(VehiculeTable.id).nullable()
     val dateTrajet = date("date_trajet")
     val sens = varchar("sens", 10)
     val heure = time("heure")

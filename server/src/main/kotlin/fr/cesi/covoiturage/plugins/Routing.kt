@@ -19,7 +19,7 @@ fun Application.configureRouting(services: Services, healthCheck: () -> Boolean)
 
         // Routes protégées : JWT obligatoire
         authenticate(AUTH_JWT) {
-            meRoutes(services.salaries)
+            meRoutes(services.salaries, services.vehicules)
         }
     }
 }
