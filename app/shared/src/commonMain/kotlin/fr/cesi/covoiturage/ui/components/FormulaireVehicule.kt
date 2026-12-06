@@ -24,14 +24,14 @@ fun FormulaireVehicule(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChampTexte(form.marque, { onForm(form.copy(marque = it)) }, "Marque", Modifier.weight(1f),
+            ChampTexte(form.marque, { onForm(form.copy(marque = it)) }, "Marque :", Modifier.weight(1f),
                 erreur = erreur("marque"), icone = Icons.Filled.DirectionsCar, majuscules = KeyboardCapitalization.Words)
-            ChampTexte(form.modele, { onForm(form.copy(modele = it)) }, "Modèle", Modifier.weight(1f),
+            ChampTexte(form.modele, { onForm(form.copy(modele = it)) }, "Modèle :", Modifier.weight(1f),
                 erreur = erreur("modele"), majuscules = KeyboardCapitalization.Words)
         }
-        ChampTexte(form.couleur, { onForm(form.copy(couleur = it)) }, "Couleur",
+        ChampTexte(form.couleur, { onForm(form.copy(couleur = it)) }, "Couleur :",
             erreur = erreur("couleur"), icone = Icons.Filled.Palette, majuscules = KeyboardCapitalization.Sentences)
-        ChampTexte(form.immatriculation, { onForm(form.copy(immatriculation = it)) }, "Immatriculation",
+        ChampTexte(form.immatriculation, { onForm(form.copy(immatriculation = it)) }, "Immatriculation :",
             erreur = erreur("immatriculation"), aide = "Format AA-123-AA (tirets facultatifs)", icone = Icons.Filled.Pin,
             majuscules = KeyboardCapitalization.Characters)
         Compteur(
