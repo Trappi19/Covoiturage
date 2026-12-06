@@ -6,6 +6,7 @@ import fr.cesi.covoiturage.repositories.ReferentielRepository
 import fr.cesi.covoiturage.repositories.SalarieRepository
 import fr.cesi.covoiturage.repositories.VehiculeRepository
 import fr.cesi.covoiturage.services.AuthService
+import fr.cesi.covoiturage.services.ReferentielService
 import fr.cesi.covoiturage.services.SalarieService
 
 /** Assemblage des dépendances de l'API (injection manuelle, suffisante côté serveur). */
@@ -16,4 +17,5 @@ class Services(db: AppDatabase, jwt: JwtConfig) {
 
     val auth = AuthService(db, jwt, salarieRepository, referentielRepository, vehiculeRepository)
     val salaries = SalarieService(db, salarieRepository, referentielRepository)
+    val referentiel = ReferentielService(db, referentielRepository, salarieRepository)
 }

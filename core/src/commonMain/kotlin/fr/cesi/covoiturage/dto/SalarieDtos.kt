@@ -1,5 +1,6 @@
 package fr.cesi.covoiturage.dto
 
+import fr.cesi.covoiturage.model.Role
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
@@ -17,6 +18,7 @@ data class SalarieDto(
     val longitude: Double,
     val dateInscription: LocalDateTime,
     val vehicule: VehiculeDto?,
+    val role: Role = Role.SALARIE,
 )
 
 /** Informations d'un collègue visibles par les autres (contact, sans adresse exacte). */

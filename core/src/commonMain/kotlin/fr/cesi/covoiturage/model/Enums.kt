@@ -49,3 +49,10 @@ enum class JourSemaine(val libelle: String) {
         fun toCsv(jours: Collection<JourSemaine>): String = jours.sorted().joinToString(",") { it.name }
     }
 }
+
+@Serializable
+enum class Role {
+    SALARIE,
+    /** Peut gérer les postes (création, modification, suppression). */
+    ADMIN,
+}
