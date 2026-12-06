@@ -45,9 +45,7 @@ feature/xxx  (une branche par étape, créée depuis dev, mergée dans dev)
 
 | # | Branche | Contenu | À tester |
 |---|---|---|---|
-| 6 | `feature/app-socle` | Koin, Ktor Client (JWT auto), stockage token, URL API configurable, network security config / ATS, thème M3 (MaterialKolor, sombre), navigation, `UiState` | App démarre, erreur propre si API injoignable |
-| 7 | `feature/app-auth` | Connexion + inscription multi-étapes (identité → poste → adresse GPS via Compass → véhicule) | Inscription sur téléphone réel |
-| 8 | `feature/app-accueil-profil` | Accueil (poste, horaires), Profil (infos, véhicule, adresse, déconnexion) | Modifier son profil |
+| 6-8 | `feature/app-mobile` | Socle (Koin, client HTTP + JWT, session, URL du serveur modifiable, thème MaterialKolor, navigation, GPS Compass), connexion, inscription en 4 étapes, accueil, profil, véhicule — regroupés car interdépendants | Inscription et connexion sur téléphone réel |
 
 → Merge `dev` → `main`, tag **v0.1** = démo du point d'étape.
 
