@@ -11,6 +11,7 @@ import fr.cesi.covoiturage.viewmodel.AccueilViewModel
 import fr.cesi.covoiturage.viewmodel.ConnexionViewModel
 import fr.cesi.covoiturage.viewmodel.DemarrageViewModel
 import fr.cesi.covoiturage.viewmodel.InscriptionViewModel
+import fr.cesi.covoiturage.viewmodel.MesVehiculesViewModel
 import fr.cesi.covoiturage.viewmodel.ModifierProfilViewModel
 import fr.cesi.covoiturage.viewmodel.ProfilViewModel
 import fr.cesi.covoiturage.viewmodel.ServeurViewModel
@@ -18,6 +19,7 @@ import fr.cesi.covoiturage.viewmodel.VehiculeViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -35,7 +37,8 @@ fun appModule(apiUrlParDefaut: String): Module = module {
     viewModelOf(::AccueilViewModel)
     viewModelOf(::ProfilViewModel)
     viewModelOf(::ModifierProfilViewModel)
-    viewModelOf(::VehiculeViewModel)
+    viewModel { (vehiculeId: Int) -> VehiculeViewModel(get(), vehiculeId) }
+    viewModelOf(::MesVehiculesViewModel)
     viewModelOf(::ServeurViewModel)
 }
 

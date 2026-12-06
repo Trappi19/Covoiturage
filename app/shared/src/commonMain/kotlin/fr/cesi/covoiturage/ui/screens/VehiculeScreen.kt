@@ -37,19 +37,22 @@ import fr.cesi.covoiturage.ui.xp.XpPageOnglet
 import fr.cesi.covoiturage.ui.xp.XpSeparateur
 import fr.cesi.covoiturage.ui.xp.XpStyleBouton
 import fr.cesi.covoiturage.ui.xp.XpTypeIcone
+import fr.cesi.covoiturage.regles.Regles
 import fr.cesi.covoiturage.viewmodel.VehiculeViewModel
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
-private const val AIDE_VEHICULE =
-    "Un seul véhicule par salarié : il vous permet de proposer des trajets.\n\n" +
+private val AIDE_VEHICULE =
+    "Vous pouvez enregistrer jusqu'à ${Regles.VEHICULES_MAX} véhicules. Celui affiché sur votre profil se choisit dans « Mes véhicules ».\n\n" +
         "Le nombre de places inclut le conducteur.\n\n" +
-        "Le véhicule ne peut pas être supprimé tant que des trajets à venir l'utilisent."
+        "Un véhicule ne peut pas être supprimé tant que des trajets à venir l'utilisent. Si vous supprimez le véhicule affiché, un autre le remplace."
 
 /** Propriétés du véhicule : boîte à onglet « Général », boutons OK / Annuler. */
 @Composable
 fun VehiculeScreen(
+    vehiculeId: Int,
     retour: (message: String?) -> Unit,
-    vm: VehiculeViewModel = koinViewModel(),
+    vm: VehiculeViewModel = koinViewModel(key = "vehicule-$vehiculeId", parameters = { parametersOf(vehiculeId) }),
 ) {
     val etat by vm.etat.collectAsStateWithLifecycle()
     var confirmerSuppression by rememberSaveable { mutableStateOf(false) }
@@ -75,7 +78,10 @@ fun VehiculeScreen(
                             listOf(etat.form.marque, etat.form.modele).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Nouveau véhicule" },
                             fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Xp.couleurs.texte,
                         )
-                        Text("Un seul véhicule par salarié", fontSize = 13.sp, color = Xp.couleurs.texteSecondaire)
+                        Text(
+                            if (etat.principal) "Véhicule affiché sur votre profil" else "Jusqu'à ${Regles.VEHICULES_MAX} véhicules par salarié",
+                            fontSize = 13.sp, color = Xp.couleurs.texteSecondaire,
+                        )
                     }
                 }
                 XpSeparateur()

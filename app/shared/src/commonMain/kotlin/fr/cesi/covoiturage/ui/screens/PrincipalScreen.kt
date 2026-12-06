@@ -103,7 +103,7 @@ fun PrincipalScreen(
                 Column(Modifier.statusBarsPadding().padding(8.dp)) {
                     XpIconeBureau("Accueil", Icons.Filled.Home, XpCouleursIcone.BLEU, { ouvrir(Onglet.ACCUEIL) })
                     XpIconeBureau("Mon profil", Icons.Filled.Person, XpCouleursIcone.ORANGE, { ouvrir(Onglet.PROFIL) })
-                    XpIconeBureau("Mon véhicule", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, versVehicule)
+                    XpIconeBureau("Mes véhicules", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, versVehicule)
                     XpIconeBureau("Serveur", Icons.Filled.Dns, XpCouleursIcone.GRIS, { dialogueServeur = true })
                 }
 
@@ -128,7 +128,7 @@ fun PrincipalScreen(
                                     )),
                                     XpMenu("Outils", listOf(
                                         XpEntree("Modifier mon profil…", versModifierProfil),
-                                        XpEntree("Mon véhicule…", versVehicule),
+                                        XpEntree("Mes véhicules…", versVehicule),
                                         XpEntree("Adresse du serveur…", { dialogueServeur = true }),
                                     )),
                                     XpMenu("?", listOf(XpEntree("À propos de Covoiturage", { aPropos = true }))),
@@ -179,7 +179,7 @@ fun PrincipalScreen(
                 epingles = listOf(
                     XpEntreeMenu("Accueil", Icons.Filled.Home, XpCouleursIcone.BLEU, "Mes horaires et mon trajet") { ouvrir(Onglet.ACCUEIL) },
                     XpEntreeMenu("Mon profil", Icons.Filled.Person, XpCouleursIcone.ORANGE, "Poste, domicile, compte") { ouvrir(Onglet.PROFIL) },
-                    XpEntreeMenu("Mon véhicule", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, p?.vehicule?.let { "${it.marque} ${it.modele}" } ?: "Ajouter un véhicule", versVehicule),
+                    XpEntreeMenu("Mes véhicules", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, p?.vehicule?.let { "${it.marque} ${it.modele}" } ?: "Ajouter un véhicule", versVehicule),
                 ),
                 raccourcis = listOf(
                     XpEntreeMenu("Mes horaires", Icons.Filled.Schedule, XpCouleursIcone.BLEU) { ouvrir(Onglet.ACCUEIL) },
@@ -191,7 +191,7 @@ fun PrincipalScreen(
                     XpEntreeMenu("Accueil", Icons.Filled.Home, XpCouleursIcone.BLEU) { ouvrir(Onglet.ACCUEIL) },
                     XpEntreeMenu("Mon profil", Icons.Filled.Person, XpCouleursIcone.ORANGE) { ouvrir(Onglet.PROFIL) },
                     XpEntreeMenu("Modifier mon profil", Icons.Filled.Edit, XpCouleursIcone.JAUNE, action = versModifierProfil),
-                    XpEntreeMenu("Mon véhicule", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, action = versVehicule),
+                    XpEntreeMenu("Mes véhicules", Icons.Filled.DirectionsCar, XpCouleursIcone.ROUGE, action = versVehicule),
                     XpEntreeMenu("Serveur", Icons.Filled.Dns, XpCouleursIcone.GRIS) { dialogueServeur = true },
                     XpEntreeMenu("À propos", Icons.Filled.Info, XpCouleursIcone.BLEU) { aPropos = true },
                 ),
