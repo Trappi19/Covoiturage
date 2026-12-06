@@ -17,12 +17,14 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
@@ -51,23 +53,28 @@ fun XpChampTexte(
     enabled: Boolean = true,
     singleLine: Boolean = true,
     finLigne: @Composable (() -> Unit)? = null,
+    /** Champ posé sur un fond foncé (écran de connexion) : libellé et messages en clair. */
+    surFonce: Boolean = false,
 ) {
     val c = Xp.couleurs
+    val couleurLibelle = if (surFonce) Color.White else if (enabled) c.texte else c.texteDesactive
+    val couleurErreur = if (surFonce) Color(0xFFFFE08A) else c.erreur
+    val couleurAide = if (surFonce) Color(0xFFDDE6FF) else c.texteSecondaire
     val interaction = remember { MutableInteractionSource() }
     val focus by interaction.collectIsFocusedAsState()
     val bord = when {
-        erreur != null -> c.erreur
+        erreur != null -> couleurErreur
         focus -> c.champBordFocus
         else -> c.champBord
     }
     Column(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Text(libelle, fontSize = 14.sp, color = if (enabled) c.texte else c.texteDesactive, modifier = Modifier.padding(bottom = 4.dp))
+        Text(libelle, fontSize = 14.sp, color = couleurLibelle, modifier = Modifier.padding(bottom = 4.dp))
         BasicTextField(
             value = valeur,
             onValueChange = onValeur,
             enabled = enabled,
             singleLine = singleLine,
-            textStyle = TextStyle(fontSize = 16.sp, color = if (enabled) c.texte else c.texteDesactive),
+            textStyle = LocalTextStyle.current + TextStyle(fontSize = 16.sp, color = if (enabled) c.texte else c.texteDesactive),
             cursorBrush = SolidColor(c.texte),
             keyboardOptions = clavier,
             keyboardActions = actions,
@@ -79,6 +86,7 @@ fun XpChampTexte(
                     Modifier.fillMaxWidth().heightIn(min = 46.dp)
                         .background(if (enabled) c.champFond else c.fond)
                         .border(if (focus || erreur != null) 1.5.dp else 1.dp, bord)
+                        .biseau(enfonce = true, clair = Color(0x22FFFFFF), sombre = Color(0x22000000), epaisseur = 2.dp)
                         .padding(start = 10.dp, end = if (finLigne != null) 0.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -94,9 +102,9 @@ fun XpChampTexte(
         when {
             erreur != null -> Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 XpIcone(XpTypeIcone.ERREUR, taille = 16.dp)
-                Text(erreur, color = c.erreur, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
+                Text(erreur, color = couleurErreur, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
             }
-            aide != null -> Text(aide, color = c.texteSecondaire, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            aide != null -> Text(aide, color = couleurAide, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }

@@ -28,6 +28,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import fr.cesi.covoiturage.ui.xp.XpTypeIcone
+import fr.cesi.covoiturage.ui.xp.XpBoiteDialogue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -77,11 +82,13 @@ fun InscriptionScreen(
 
     LaunchedEffect(etat.inscrit) { if (etat.inscrit) versAccueil() }
 
+    var aide by rememberSaveable { mutableStateOf(false) }
     val derniere = etat.etape == InscriptionUiState.NB_ETAPES - 1
     XpFenetre(
         titre = "Assistant Création de compte",
         icone = Icons.Filled.PersonAdd,
         onFermer = retour,
+        onAide = { aide = true },
         barreBas = {
             Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding()) {
                 XpSeparateur()
@@ -132,6 +139,18 @@ fun InscriptionScreen(
                 }
             }
         }
+    }
+
+    if (aide) {
+        XpBoiteDialogue(
+            titre = "Aide",
+            onFermer = { aide = false },
+            icone = XpTypeIcone.INFO,
+            message = "Cet assistant crée votre compte en 4 étapes : identité, poste, domicile, puis véhicule (facultatif).\n\n" +
+                "Votre poste détermine vos horaires, et donc les collègues avec qui vous pourrez covoiturer.\n\n" +
+                "Votre adresse sert uniquement à calculer les distances : vos collègues ne voient pas votre adresse exacte.",
+            boutons = { XpBouton("OK", { aide = false }, style = XpStyleBouton.DEFAUT) },
+        )
     }
 }
 
