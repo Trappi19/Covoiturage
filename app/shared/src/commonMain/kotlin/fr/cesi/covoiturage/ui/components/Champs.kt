@@ -56,6 +56,7 @@ fun ChampTexte(
     onIme: (() -> Unit)? = null,
     enabled: Boolean = true,
     singleLine: Boolean = true,
+    surFonce: Boolean = false,
 ) = XpChampTexte(
     valeur = valeur,
     onValeur = onValeur,
@@ -68,6 +69,7 @@ fun ChampTexte(
     actions = actionsClavier(onIme),
     enabled = enabled,
     singleLine = singleLine,
+    surFonce = surFonce,
 )
 
 @Composable
@@ -81,6 +83,7 @@ fun ChampMotDePasse(
     icone: ImageVector? = null,
     imeAction: ImeAction = ImeAction.Next,
     onIme: (() -> Unit)? = null,
+    surFonce: Boolean = false,
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
     XpChampTexte(
@@ -94,6 +97,7 @@ fun ChampMotDePasse(
         clavier = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
         actions = actionsClavier(onIme),
         transformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        surFonce = surFonce,
         finLigne = {
             // Non focalisable : « Suivant » sur le clavier doit aller au champ suivant, pas sur ce bouton
             Icon(

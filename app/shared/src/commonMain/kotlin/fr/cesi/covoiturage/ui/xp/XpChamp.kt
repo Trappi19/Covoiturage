@@ -53,17 +53,22 @@ fun XpChampTexte(
     enabled: Boolean = true,
     singleLine: Boolean = true,
     finLigne: @Composable (() -> Unit)? = null,
+    /** Champ posé sur un fond foncé (écran de connexion) : libellé et messages en clair. */
+    surFonce: Boolean = false,
 ) {
     val c = Xp.couleurs
+    val couleurLibelle = if (surFonce) Color.White else if (enabled) c.texte else c.texteDesactive
+    val couleurErreur = if (surFonce) Color(0xFFFFE08A) else c.erreur
+    val couleurAide = if (surFonce) Color(0xFFDDE6FF) else c.texteSecondaire
     val interaction = remember { MutableInteractionSource() }
     val focus by interaction.collectIsFocusedAsState()
     val bord = when {
-        erreur != null -> c.erreur
+        erreur != null -> couleurErreur
         focus -> c.champBordFocus
         else -> c.champBord
     }
     Column(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Text(libelle, fontSize = 14.sp, color = if (enabled) c.texte else c.texteDesactive, modifier = Modifier.padding(bottom = 4.dp))
+        Text(libelle, fontSize = 14.sp, color = couleurLibelle, modifier = Modifier.padding(bottom = 4.dp))
         BasicTextField(
             value = valeur,
             onValueChange = onValeur,
@@ -97,9 +102,9 @@ fun XpChampTexte(
         when {
             erreur != null -> Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 XpIcone(XpTypeIcone.ERREUR, taille = 16.dp)
-                Text(erreur, color = c.erreur, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
+                Text(erreur, color = couleurErreur, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
             }
-            aide != null -> Text(aide, color = c.texteSecondaire, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            aide != null -> Text(aide, color = couleurAide, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
