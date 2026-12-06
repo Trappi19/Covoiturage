@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  L'API tourne en HTTP sur un PC du réseau local (émulateur : 10.0.2.2, USB : localhost,
+  Wi-Fi : IP du PC, variable selon le réseau). Les IP locales ne pouvant pas être listées
+  à l'avance, le trafic en clair est autorisé. Projet de démonstration, pas de mise en production.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
