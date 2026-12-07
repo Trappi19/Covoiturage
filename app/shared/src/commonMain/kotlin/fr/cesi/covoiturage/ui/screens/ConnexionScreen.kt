@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -45,12 +47,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -87,7 +91,10 @@ fun ConnexionScreen(
 
     LaunchedEffect(etat.connecte) { if (etat.connecte) versAccueil() }
 
-    Column(Modifier.fillMaxSize().background(FondAccueil)) {
+    // Clavier ouvert : tout l'écran remonte au-dessus et le bandeau du bas est masqué pour laisser la place au formulaire
+    val clavierOuvert = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
+    Column(Modifier.fillMaxSize().background(FondAccueil).imePadding()) {
         // Bandeau du haut
         Column(Modifier.fillMaxWidth().background(BandeauFonce).statusBarsPadding()) {
             Box(Modifier.fillMaxWidth().height(36.dp))
@@ -95,7 +102,7 @@ fun ConnexionScreen(
             Box(Modifier.fillMaxWidth().height(2.dp).background(Orange))
         }
 
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().imePadding()) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
@@ -163,25 +170,30 @@ fun ConnexionScreen(
         }
 
         // Bandeau du bas : serveur + message
-        Column(Modifier.fillMaxWidth().background(BandeauFonce).navigationBarsPadding()) {
+        if (!clavierOuvert) Column(Modifier.fillMaxWidth().background(BandeauFonce).navigationBarsPadding()) {
             Box(Modifier.fillMaxWidth().height(2.dp).background(Orange))
-            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Empilé verticalement : une adresse longue (https://…ts.net) ne doit pas écraser le texte voisin
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
-                    Modifier.clickable(role = Role.Button, onClickLabel = "Changer de serveur") { dialogueServeur = true }.padding(4.dp),
+                    Modifier.fillMaxWidth()
+                        .clickable(role = Role.Button, onClickLabel = "Changer de serveur") { dialogueServeur = true }.padding(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         Modifier.size(32.dp).background(Color(0xFFE2412A)).biseau(clair = Color(0x99FFFFFF), sombre = Color(0x99000000)),
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Filled.Dns, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp)) }
-                    Column(Modifier.padding(start = 8.dp)) {
+                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
                         Text("Serveur", color = Color.White, fontSize = 15.sp)
-                        Text(apiUrl.removePrefix("http://"), color = TexteClair, fontSize = 12.sp)
+                        Text(
+                            apiUrl.removePrefix("http://").removePrefix("https://"),
+                            color = TexteClair, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 Text(
                     "Après l'ouverture de session, gérez votre profil et votre véhicule depuis le menu démarrer.",
-                    color = TexteClair, fontSize = 12.sp, modifier = Modifier.weight(1f).padding(start = 16.dp),
+                    color = TexteClair, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
